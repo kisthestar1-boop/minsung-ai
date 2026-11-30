@@ -326,7 +326,7 @@ class Book:
         s.frame(inner, "선생님용")
     def answers(s):
         A = [a for a in s.ans if not a.get("mini")]; mini = [a for a in s.ans if a.get("mini")]
-        quick = '<div class=qa>' + "".join(f"<span><b>{a['n']:02d}</b>{esc(a['ans']) if len(str(a['ans']))<6 else '풀이'}</span>" for a in A)
+        quick = '<div class=qa>' + "".join(f"<span><b>{a['n']:02d}</b>{esc(_plain(a['ans'])) if len(_plain(a['ans']))<7 else '풀이'}</span>" for a in A)
         quick += "<span></span>" * ((10 - len(A) % 10) % 10) + "</div>"
         items = ""
         if mini:
@@ -387,11 +387,20 @@ def _fixmath(o):
     if isinstance(o, dict): return {k: (_fixmath(v) if k not in ("art",) else v) for k, v in o.items()}
     return o
 
+def _plain(t):
+    """빠른 정답표용: $\\frac{a}{b}$ → a/b, \\sqrt3 → √3 (표 안에서는 KaTeX 대신 글자로)"""
+    t = str(t)
+    if "$" not in t: return t
+    t = re.sub(r"\\frac\{([^{}]*)\}\{([^{}]*)\}", r"\1/\2", t)
+    t = re.sub(r"\\sqrt\{([^{}]*)\}", r"√\1", t); t = t.replace("\\sqrt", "√")
+    for k, v in (("\\lt", "<"), ("\\gt", ">"), ("\\le", "≤"), ("\\ge", "≥"), ("\\ne", "≠"), ("\\pi", "π"), ("\\times", "×")): t = t.replace(k, v)
+    return re.sub(r"\\[a-zA-Z]+|[${} ]", "", t)
+
 def build(spec): return Book(_fixmath(spec)).render()
 
 QA_JS = r"""() => { const out=[]; document.querySelectorAll('.pg').forEach((pg,i)=>{ const b=pg.querySelector('.body'); if(!b) return;
  const r=b.getBoundingClientRect(); let bad=0, ex='';
- b.querySelectorAll('*').forEach(e=>{ const q=e.getBoundingClientRect(); if(q.width===0&&q.height===0) return; if(e.closest('.katex-mathml')) return;
+ b.querySelectorAll('*').forEach(e=>{ const q=e.getBoundingClientRect(); if(q.width===0&&q.height===0) return; if(e.closest('.katex-mathml')||e.closest('.katex .hide-tail')) return;
    if(q.bottom>r.bottom+1||q.right>r.right+1){ bad++; if(!ex) ex=(e.className||e.tagName)+':'+(e.textContent||'').slice(0,30)} });
  const sc=pg.querySelector('.hd .sc'); out.push([i+1,bad,ex,Math.round(r.bottom - Math.max(...[...b.children].map(c=>c.getBoundingClientRect().bottom),r.top)),sc?sc.textContent:'']); }); return out; }"""
 
