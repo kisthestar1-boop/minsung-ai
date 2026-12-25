@@ -52,6 +52,7 @@ function botInPage(level, seed) {
     // --- 재기 ---
     const D2 = G.DU, H2 = D2.H[1], u2 = H2.u;
     if (M.firstKill == null && (D2.kills || 0) > 0) M.firstKill = +D2.t.toFixed(1);
+    if (D2.twInit) { const et = D2.units.filter(o => o.tw && o.side < 0 && o.hp > 0).length, mt = D2.units.filter(o => o.tw && o.side > 0 && o.hp > 0).length; if (M.tw1 == null && et < 6) M.tw1 = +D2.t.toFixed(1); if (M.mtw1 == null && mt < 6) M.mtw1 = +D2.t.toFixed(1) }
     const dead = H2.dead > 0; if (dead && !prevDead) M.deaths++; prevDead = dead;
     if (u2) { const a = u2.skT.pmark || 0, b = u2.skT.pdash || 0; if (a > prevMark + 1) M.casts++; if (b > prevDash + 1) M.casts++; prevMark = a; prevDash = b }
     for (const s of [30, 60, 120, 180, 240, 300]) if (M.lvAt[s] == null && D2.t >= s) M.lvAt[s] = H2.lv;
@@ -59,7 +60,7 @@ function botInPage(level, seed) {
   }
   const D = G.DU; G.K.hit = 0; D.stick = null;
   const ms = M.ms.sort((a, b) => a - b);
-  return { level, win: !!(D.done && D.done.win), t: +D.t.toFixed(1), firstKill: M.firstKill, deaths: M.deaths, buys: M.buys || 0, casts: M.casts, kills: D.kills || 0, lost: D.lost || 0, lv: D.H[1].lv, elv: D.H[-1].lv, done: JSON.stringify(D.done), steps, lvAt: M.lvAt, ev2: M.ev2, me: +(D.me.hp / D.me.max).toFixed(2), foe: +(D.foe.hp / D.foe.max).toFixed(2), msAvg: +(ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(2), msP95: +ms[Math.floor(ms.length * .95)].toFixed(2), timeout: !D.done };
+  return { tw1: M.tw1, mtw1: M.mtw1, level, win: !!(D.done && D.done.win), t: +D.t.toFixed(1), firstKill: M.firstKill, deaths: M.deaths, buys: M.buys || 0, casts: M.casts, kills: D.kills || 0, lost: D.lost || 0, lv: D.H[1].lv, elv: D.H[-1].lv, done: JSON.stringify(D.done), steps, lvAt: M.lvAt, ev2: M.ev2, me: +(D.me.hp / D.me.max).toFixed(2), foe: +(D.foe.hp / D.foe.max).toFixed(2), msAvg: +(ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(2), msP95: +ms[Math.floor(ms.length * .95)].toFixed(2), timeout: !D.done };
 }
 const avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null;
 (async () => {
@@ -82,7 +83,7 @@ const avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1
     summary[level] = {
       판수: rs.length, 승률: Math.round(100 * rs.filter(r => r.win).length / rs.length), 판길이초: avg(rs.map(r => r.t)), 시간초과판: rs.filter(r => r.timeout || /time/.test(r.done) || r.t >= 479).length,
       첫처치초: avg(fk), 사망: avg(rs.map(r => r.deaths)), 장비구매: avg(rs.map(r => r.buys)), 처치: avg(rs.map(r => r.kills)), 최종레벨: avg(rs.map(r => r.lv)), 적레벨: avg(rs.map(r => r.elv)),
-      '2분_처치': avg(rs.map(r => r.ev2.kills)), '2분_레벨': avg(rs.map(r => r.ev2.lv)), '2분_스킬사용': avg(rs.map(r => r.ev2.casts)), '2분_금화': avg(rs.map(r => r.ev2.gold)),
+      첫탑부숨초: avg(rs.filter(r => r.tw1 != null).map(r => r.tw1)), 첫탑잃음초: avg(rs.filter(r => r.mtw1 != null).map(r => r.mtw1)), '2분_처치': avg(rs.map(r => r.ev2.kills)), '2분_레벨': avg(rs.map(r => r.ev2.lv)), '2분_스킬사용': avg(rs.map(r => r.ev2.casts)), '2분_금화': avg(rs.map(r => r.ev2.gold)),
       레벨곡선: [30, 60, 120, 180, 240, 300].map(s => avg(rs.filter(r => r.lvAt[s] != null).map(r => r.lvAt[s]))).join('/'),
       내성: avg(rs.map(r => r.me * 100)), 적성: avg(rs.map(r => r.foe * 100)), 프레임ms평균: avg(rs.map(r => r.msAvg)), 프레임msP95: avg(rs.map(r => r.msP95)),
     };
