@@ -1,0 +1,27 @@
+// smoke: 세 가지 화면 크기에서 협곡 대전 시작까지 들어가고 콘솔 오류·예외가 0인지 본다.
+// 사용: node sprout/tools/smoke.js  (저장소 루트에서 python3 -m http.server 8765 를 띄운 뒤)
+const { open, enterLol } = require('./lib.js');
+(async () => {
+  let bad = 0; const out = [];
+  for (const kind of ['portrait', 'landscape', 'pc']) {
+    const { browser, page, errors } = await open(kind);
+    let ok = true, info = {};
+    try {
+      // 실제 사용자처럼 제목 화면을 눌러서 시작
+      const vp = page.viewportSize();
+      await page.waitForTimeout(600);
+      if (kind === 'pc') await page.mouse.click(vp.width / 2, vp.height / 2); else await page.touchscreen.tap(vp.width / 2, vp.height / 2);
+      await page.waitForFunction(() => { const D = window.__G.DU; return window.__G.scene === 'duel' && D && D.mode === 'lol' && !D.wait && D.H[1].u }, null, { timeout: 40000 });
+      await page.evaluate(() => window.__G.tick(60 * 20, 1000 / 30)); // 20초쯤 진행
+      info = await page.evaluate(() => { const G = window.__G, D = G.DU; return { W: G.W, t: +D.t.toFixed(1), units: D.units.length, hero: !!D.H[1].u, hk: D.H[1].u && D.H[1].u.hk, map: D.map } });
+      if (!info.hero || info.hk !== 'panaki' || info.units < 5) ok = false;
+    } catch (e) { ok = false; errors.push('smoke: ' + e.message.split('\n')[0]) }
+    if (errors.length) ok = false;
+    if (!ok) bad++;
+    out.push({ kind, ok, info, errors });
+    await browser.close();
+  }
+  console.log(JSON.stringify(out, null, 1));
+  console.log(bad ? 'SMOKE FAIL ' + bad : 'SMOKE OK');
+  process.exit(bad ? 1 : 0);
+})();
