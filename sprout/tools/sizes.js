@@ -23,8 +23,8 @@ const DIR = process.argv[2] || '';
   await page.evaluate(() => { const G = window.__G; if (G.DU.pick) G.duelPick(0) });
   await page.evaluate(() => { window.SHF = 0; const G = window.__G; G.P.hx = 1 }); await page.waitForTimeout(300); // 스킬 하나 배우기
   await page.evaluate(() => { const D = window.__G.DU; D.H[1].lv += 2 }); await snap('learn');
-  await page.evaluate(() => { const b = btns.find(b => b.act === 'shop'); if (b) b.cb() }); await snap('shop');
-  await page.evaluate(() => { const b = btns.find(b => b.act === 'shop'); if (b && window.__G.DU.shop) b.cb(); window.__G.DU.pz = 1 }); await snap('pause');
+  await page.evaluate(() => { const b = btns.find(b => b.act === 'shop' || b.id === 'shop'); if (b) b.cb() }); await snap('shop');
+  await page.evaluate(() => { const b = btns.find(b => b.act === 'shop' || b.id === 'shop'); if (b && window.__G.DU.shop) b.cb(); window.__G.DU.pz = 1 }); await snap('pause');
   await page.evaluate(() => { const D = window.__G.DU; D.pz = 0; D.foe.hp = 0 });
   await page.waitForFunction(() => window.__G.DU.done && window.__G.DU.T > 2, null, { timeout: 15000 }).catch(() => { });
   await snap('result');
