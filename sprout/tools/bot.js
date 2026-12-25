@@ -9,7 +9,7 @@ function botInPage(level, seed) {
   const M = { level, firstKill: null, deaths: 0, casts: 0, learns: 0, lvAt: {}, ev2: { kills: 0, lv: 1, casts: 0, gold: 0, picks: 0 }, ms: [] };
   let prevDead = false, prevMark = 0, prevDash = 0, think = 0, mode = 'go', pickT = 0, goldMax = 0, steps = 0;
   const D0 = G.DU;
-  while (!G.DU.done && steps < 30 * 420) {
+  while (!G.DU.done && steps < 30 * 520) {
     const D = G.DU, Hh = D.H[1], u = Hh.u; steps++;
     // --- 봇 판단 ---
     if (level === 'idle' && D.pick) { pickT += 1 / 30; if (pickT > 3) { G.duelPick(0); pickT = 0 } }
@@ -33,10 +33,12 @@ function botInPage(level, seed) {
           if (level === 'skilled' && psk.pdash && (u.skT.pdash || 0) <= 0 && u.mp >= 150 && near && bd < 200 && Math.abs(near.y - u.y) < 40) G.P.hv = 1;
         }
         // 이동
-        if (level === 'skilled') { if (hpP < .3) mode = 'back'; else if (hpP > .7) mode = 'go' } else mode = 'go';
+        if (level === 'skilled') { if (hpP < .25) mode = 'back'; else if (hpP > .6) mode = 'go' } else mode = 'go';
+        // 장비 사기: 능숙은 살 수 있으면 바로, 초보는 가끔
+        if (steps % 30 === 0 && (level === 'skilled' || Math.random() < .12)) { const ks = level === 'skilled' ? ['sw', 'ar', 'bt'] : ['ar', 'sw', 'bt'].sort(() => Math.random() - .5); for (const k of ks) { const b = D.banner; if (G.heroBuy(k)) { M.buys = (M.buys || 0) + 1; break } else D.banner = b } }
         let tx, ty;
         if (mode === 'back') { tx = geo.hx; ty = geo.hy }
-        else if (near && bd < (level === 'skilled' ? 420 : 260)) { tx = near.x - Math.sign(near.x - u.x) * 40; ty = near.y }
+        else if (near && bd < (level === 'skilled' ? 300 : 260)) { tx = near.x - Math.sign(near.x - u.x) * 40; ty = near.y }
         else { tx = geo.DW - 120; ty = geo.LY ? geo.LY[1] + 14 : u.y }
         const dx = tx - u.x, dy = ty - u.y, m = Math.hypot(dx, dy);
         if (level === 'novice' && think <= 0) { think = .4 + Math.random() * .5; M._stick = m > 24 ? { dx: dx / m, dy: dy / m } : null }
@@ -57,25 +59,29 @@ function botInPage(level, seed) {
   }
   const D = G.DU; G.K.hit = 0; D.stick = null;
   const ms = M.ms.sort((a, b) => a - b);
-  return { level, win: !!(D.done && D.done.win), t: +D.t.toFixed(1), firstKill: M.firstKill, deaths: M.deaths, casts: M.casts, kills: D.kills || 0, lost: D.lost || 0, lv: D.H[1].lv, elv: D.H[-1].lv, done: JSON.stringify(D.done), steps, lvAt: M.lvAt, ev2: M.ev2, me: +(D.me.hp / D.me.max).toFixed(2), foe: +(D.foe.hp / D.foe.max).toFixed(2), msAvg: +(ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(2), msP95: +ms[Math.floor(ms.length * .95)].toFixed(2), timeout: !D.done };
+  return { level, win: !!(D.done && D.done.win), t: +D.t.toFixed(1), firstKill: M.firstKill, deaths: M.deaths, buys: M.buys || 0, casts: M.casts, kills: D.kills || 0, lost: D.lost || 0, lv: D.H[1].lv, elv: D.H[-1].lv, done: JSON.stringify(D.done), steps, lvAt: M.lvAt, ev2: M.ev2, me: +(D.me.hp / D.me.max).toFixed(2), foe: +(D.foe.hp / D.foe.max).toFixed(2), msAvg: +(ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(2), msP95: +ms[Math.floor(ms.length * .95)].toFixed(2), timeout: !D.done };
 }
 const avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null;
 (async () => {
-  const { browser, page, errors } = await open('landscape');
-  const summary = {};
+  const summary = {}; let errors = [];
   for (const level of LEVELS) {
-    const rs = [];
+    const rs = []; let o = await open('landscape'), page = o.page, crash = 0;
     for (let i = 0; i < N; i++) {
+     try {
       await page.evaluate(([lg, T]) => { const G = window.__G; if (!G.ST) G.newRun('village'); G.SV.duel = { win: lg, lose: 0 }; if (window.LOLT && T) Object.assign(window.LOLT, T); G.startDuel() }, [+(process.env.LG || 0), process.env.LOLT ? JSON.parse(process.env.LOLT) : null]); // LG=단계(이긴 횟수) 고정
       await page.waitForFunction(() => { const D = window.__G.DU; return D && D.mode === 'lol' && !D.wait && !D.done && D.H[1].u && D.t < 1 }, null, { timeout: 40000 });
       // 실시간 루프를 멈추고(시간이 두 번 흐르지 않게) 그리기를 비워 빠르게 돌린다. 프레임 시간은 play.js에서 잰다.
       await page.evaluate(() => { if (!window.__noRaf) { window.__noRaf = 1; window.requestAnimationFrame = () => 0; const c = document.getElementById('c').getContext('2d'); for (const k of ['drawImage', 'fill', 'stroke', 'fillRect', 'fillText', 'strokeText', 'clip', 'clearRect', 'strokeRect']) c[k] = () => { }; c.createLinearGradient = c.createRadialGradient = () => ({ addColorStop() { } }) } });
       rs.push(await page.evaluate(botInPage, level));
+     } catch (e) { // 브라우저가 죽으면 새로 열고 그 판을 다시 한다(최대 5번)
+        if (++crash > 5) throw e; try { await o.browser.close() } catch (_) { } o = await open('landscape'); page = o.page; i--;
+     }
     }
+    errors = errors.concat(o.errors); await o.browser.close();
     const fk = rs.filter(r => r.firstKill != null).map(r => r.firstKill);
     summary[level] = {
-      판수: rs.length, 승률: Math.round(100 * rs.filter(r => r.win).length / rs.length), 판길이초: avg(rs.map(r => r.t)), 시간초과판: rs.filter(r => r.t >= 359).length,
-      첫처치초: avg(fk), 사망: avg(rs.map(r => r.deaths)), 처치: avg(rs.map(r => r.kills)), 최종레벨: avg(rs.map(r => r.lv)), 적레벨: avg(rs.map(r => r.elv)),
+      판수: rs.length, 승률: Math.round(100 * rs.filter(r => r.win).length / rs.length), 판길이초: avg(rs.map(r => r.t)), 시간초과판: rs.filter(r => r.timeout || /time/.test(r.done) || r.t >= 479).length,
+      첫처치초: avg(fk), 사망: avg(rs.map(r => r.deaths)), 장비구매: avg(rs.map(r => r.buys)), 처치: avg(rs.map(r => r.kills)), 최종레벨: avg(rs.map(r => r.lv)), 적레벨: avg(rs.map(r => r.elv)),
       '2분_처치': avg(rs.map(r => r.ev2.kills)), '2분_레벨': avg(rs.map(r => r.ev2.lv)), '2분_스킬사용': avg(rs.map(r => r.ev2.casts)), '2분_금화': avg(rs.map(r => r.ev2.gold)),
       레벨곡선: [30, 60, 120, 180, 240, 300].map(s => avg(rs.filter(r => r.lvAt[s] != null).map(r => r.lvAt[s]))).join('/'),
       내성: avg(rs.map(r => r.me * 100)), 적성: avg(rs.map(r => r.foe * 100)), 프레임ms평균: avg(rs.map(r => r.msAvg)), 프레임msP95: avg(rs.map(r => r.msP95)),
@@ -85,5 +91,4 @@ const avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1
   }
   if (errors.length) console.log('ERRORS', errors.slice(0, 5));
   require('fs').writeFileSync(__dirname + '/last-bot.json', JSON.stringify(summary, null, 1));
-  await browser.close();
 })();

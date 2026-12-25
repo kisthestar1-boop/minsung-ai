@@ -20,7 +20,7 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     const G = window.__G, D = G.DU, Hh = D.H[1], u = Hh.u, geo = G.geo();
     const es = u ? D.units.filter(o => o.side < 0 && o.hp > 0 && !o.dead && !(o.spawnT > 0)) : [];
     let near = null, bd = 1e9; for (const o of es) { const d = Math.hypot(o.x - u.x, (o.y - u.y) * 1.4); if (d < bd) { bd = d; near = o } }
-    const B = (typeof btns !== 'undefined' ? btns : []).map(b => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h)]);
+    const B = (typeof btns !== 'undefined' ? btns : []).map(b => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h), b.act || '']);
     const psk = Hh.psk || {};
     return { t: D.t, done: D.done, pick: !!D.pick, shop: !!D.shop, lv: Hh.lv, dead: Hh.dead > 0, hp: u ? u.hp / u.hpMax : 0, mp: u ? u.mp : 0, ux: u ? u.x : 0, uy: u ? u.y : 0, near: near ? { x: near.x, y: near.y, d: bd } : null, pts: Hh.lv - ((psk.pmark || 0) + (psk.pimmo || 0) + (psk.pfist || 0) + (psk.pdash || 0)), psk, cdMark: u ? (u.skT.pmark || 0) : 0, W: G.W, FB: geo.FB, DW: geo.DW, LY: geo.LY, kills: D.kills || 0, en: D.en, me: D.me.hp / D.me.max, foe: D.foe.hp / D.foe.max, B, banner: D.banner && D.banner.txt };
   });
@@ -30,20 +30,23 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     const s = await look();
     if (s.t - lastShot >= EVERY || s.done) { lastShot = s.t; await page.screenshot({ path: DIR + '/' + String(shotN++).padStart(2, '0') + '-t' + Math.round(s.t) + '.png' }); log.push({ t: +s.t.toFixed(0), lv: s.lv, hp: +s.hp.toFixed(2), kills: s.kills, en: Math.floor(s.en), me: +s.me.toFixed(2), foe: +s.foe.toFixed(2), banner: s.banner }) }
     if (s.done) break;
-    const mx = s.W - 50, my = s.FB - 48;
+    const bc = a => { const b = s.B.find(b => b[4] === a); return b ? [b[0] + b[2] / 2, b[1] + b[3] / 2] : null };
     if (s.pick) { await page.waitForTimeout(1500); await page.screenshot({ path: DIR + '/' + String(shotN++).padStart(2, '0') + '-pick.png' }); const b = s.B.filter(b => b[2] > 100 && b[3] > 100)[0] || s.B[0]; if (b) await tapC(b[0] + b[2] / 2, b[1] + b[3] / 2); await page.waitForTimeout(300); continue }
     if (s.dead) { await page.waitForTimeout(500); continue }
     // 스킬 포인트가 있으면 스킬 버튼을 눌러 배운다(처음 배우는 것은 버튼, 올리는 것은 초록 +)
     if (s.pts > 0 && Math.random() < .3) {
-      const i = [1, 2, 3][Math.floor(Math.random() * 3)], ag = [0, 3.1416, 3.927, 4.7124][i], cx = mx + Math.cos(ag) * 84, cy = my + Math.sin(ag) * 84, k = ['', 'pmark', 'pimmo', 'pdash'][i];
-      if (s.psk[k]) await tapC(cx + 28 - 4, cy - 28 + 4); else await tapC(cx, cy);
+      const k = ['pmark', 'pimmo', 'pdash'][Math.floor(Math.random() * 3)], c = bc('learn_' + k) || (!s.psk[k] && bc(k));
+      if (c) await tapC(c[0], c[1]);
       await page.waitForTimeout(150); continue;
     }
     if (s.near && s.near.d < 100) {
       // 가까우면 공격 버튼 연타, 가끔 불의 각인
-      if (s.psk.pmark && s.cdMark <= 0 && s.mp >= 80 && Math.random() < .3) await tapC(mx + Math.cos(3.1416) * 84, my + Math.sin(3.1416) * 84);
-      else await tapC(mx, my);
-      await page.waitForTimeout(170);
+      const cm = bc('pmark'), ch = bc('hit');
+      if (cm && s.psk.pmark && s.cdMark <= 0 && s.mp >= 80 && Math.random() < .3) { await tapC(cm[0], cm[1]); await page.waitForTimeout(120) }
+      else if (ch) { // 공격 버튼을 누르고 있기(연속 공격). 손가락이 살짝 미끄러져도 되는지 같이 본다.
+        const p = await c2s(ch[0], ch[1]); await touch('touchStart', [{ x: p.x, y: p.y, id: 7 }]); await page.waitForTimeout(60);
+        await touch('touchMove', [{ x: p.x + 9, y: p.y - 7, id: 7 }]); await page.waitForTimeout(500); await touch('touchEnd', []);
+      }
     } else {
       // 끌어서 이동: 왼쪽 아래를 누른 채 방향으로 끈다
       let tx, ty; if (s.near && s.near.d < 420) { tx = s.near.x; ty = s.near.y } else { tx = s.DW - 120; ty = (s.LY ? s.LY[1] : s.uy) + 14 }
