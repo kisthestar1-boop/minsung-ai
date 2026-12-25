@@ -10,6 +10,7 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(p => ({ x: p.x, y: p.y, id: p.id || 0 })) });
   const vp = page.viewportSize();
   await page.waitForTimeout(800); await page.screenshot({ path: DIR + '/00-title.png' });
+  if (process.env.LOLT) await page.evaluate(T => Object.assign(window.LOLT, T), JSON.parse(process.env.LOLT)); // 손잡이 바꿔 보기
   await page.touchscreen.tap(vp.width / 2, vp.height / 2);
   await page.waitForFunction(() => { const D = window.__G.DU; return window.__G.scene === 'duel' && D && D.mode === 'lol' && !D.wait && D.H[1].u }, null, { timeout: 40000 });
   // 프레임 시간 재기
@@ -42,7 +43,7 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     if (s.near && s.near.d < 100) {
       // 가까우면 공격 버튼 연타, 가끔 불의 각인
       const cm = bc('pmark'), ch = bc('hit');
-      if (cm && s.psk.pmark && s.cdMark <= 0 && s.mp >= 80 && Math.random() < .3) { await tapC(cm[0], cm[1]); await page.waitForTimeout(120) }
+      if (cm && s.psk.pmark && s.cdMark <= 0 && s.mp >= 60 && Math.random() < .3) { await tapC(cm[0], cm[1]); await page.waitForTimeout(120) }
       else if (ch) { // 공격 버튼을 누르고 있기(연속 공격). 손가락이 살짝 미끄러져도 되는지 같이 본다.
         const p = await c2s(ch[0], ch[1]); await touch('touchStart', [{ x: p.x, y: p.y, id: 7 }]); await page.waitForTimeout(60);
         await touch('touchMove', [{ x: p.x + 9, y: p.y - 7, id: 7 }]); await page.waitForTimeout(500); await touch('touchEnd', []);

@@ -28,7 +28,7 @@ function botInPage(level, seed) {
         } else {
           window.SHF = 0;
           // 스킬 쓰기
-          if (near && bd < 300 && psk.pmark && (u.skT.pmark || 0) <= 0 && u.mp >= 80 && (level === 'skilled' || Math.random() < .02)) G.P.hx = 1;
+          if (near && bd < 300 && psk.pmark && (u.skT.pmark || 0) <= 0 && u.mp >= 60 && (level === 'skilled' || Math.random() < .02)) G.P.hx = 1;
           if (level === 'skilled' && psk.pimmo) { const c = es.filter(o => Math.hypot(o.x - u.x, (o.y - u.y) * 1.5) < 90).length; if ((c >= 2 && !u.immo && u.mp > 60) || (c === 0 && u.immo)) G.P.hc = 1 }
           if (level === 'skilled' && psk.pdash && (u.skT.pdash || 0) <= 0 && u.mp >= 150 && near && bd < 200 && Math.abs(near.y - u.y) < 40) G.P.hv = 1;
         }

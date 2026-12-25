@@ -15,6 +15,9 @@ const { open, enterLol } = require('./lib.js');
       await page.evaluate(() => window.__G.tick(60 * 20, 1000 / 30)); // 20초쯤 진행
       info = await page.evaluate(() => { const G = window.__G, D = G.DU; return { W: G.W, t: +D.t.toFixed(1), units: D.units.length, hero: !!D.H[1].u, hk: D.H[1].u && D.H[1].u.hk, map: D.map } });
       if (!info.hero || info.hk !== 'panaki' || info.units < 5) ok = false;
+      // 멈춤 창: 멈추면 시간이 안 흐르고, 버튼 4개가 뜨고, 계속하기로 풀린다
+      const pz = await page.evaluate(() => { const G = window.__G, D = G.DU; D.pz = 1; const t0 = D.t; G.tick(30, 1000 / 30); const n = btns.length, same = D.t === t0; btns[0].cb(); G.tick(5, 1000 / 30); return { n, same, off: !D.pz, moved: D.t > t0 } });
+      info.pause = pz; if (pz.n !== 4 || !pz.same || !pz.off || !pz.moved) ok = false;
     } catch (e) { ok = false; errors.push('smoke: ' + e.message.split('\n')[0]) }
     if (errors.length) ok = false;
     if (!ok) bad++;
