@@ -15,7 +15,7 @@ const DIR = process.argv[2] || '/tmp/sprout-result', KIND = process.argv[3] || '
     await page.screenshot({ path: `${DIR}/${KIND}-${how}.png` });
     const r = await page.evaluate(() => { const D = window.__G.DU; return { win: D.done.win, tm: D.done.tm, mp: D.done.mp, fp: D.done.fp } });
     // '한 판 더' 버튼 가운데를 눌러 새 판이 시작되는지
-    const P = await page.evaluate(() => { const G = window.__G, cv = document.getElementById('c'), k = cv.clientWidth / G.W; const py = Math.max(24, Math.min(84, (G.H - 340) / 2)), x = G.W / 2, y = py + 262 + 28; const lx = cv.offsetLeft + x * k, ly = cv.offsetTop + y * k; return (typeof ROT !== 'undefined' && ROT) ? { x: innerWidth - ly, y: lx } : { x: lx, y: ly } });
+    const P = await page.evaluate(() => { const G = window.__G, cv = document.getElementById('c'), k = cv.clientWidth / G.W; const py = Math.max(24, Math.min(84, (G.H - 340) / 2)), x = G.W / 2, y = py + 258 + 32; const lx = cv.offsetLeft + x * k, ly = cv.offsetTop + y * k; return (typeof ROT !== 'undefined' && ROT) ? { x: innerWidth - ly, y: lx } : { x: lx, y: ly } });
     const sx = P.x, sy = P.y;
     if (KIND === 'pc') await page.mouse.click(sx, sy); else await page.touchscreen.tap(sx, sy);
     await page.waitForTimeout(700);
