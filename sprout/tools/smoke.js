@@ -16,7 +16,7 @@ const { open, enterLol } = require('./lib.js');
       info = await page.evaluate(() => { const G = window.__G, D = G.DU; return { W: G.W, t: +D.t.toFixed(1), units: D.units.length, hero: !!D.H[1].u, hk: D.H[1].u && D.H[1].u.hk, map: D.map } });
       if (!info.hero || info.hk !== 'panaki' || info.units < 5) ok = false;
       // 멈춤 창: 멈추면 시간이 안 흐르고, 버튼이(PC 6개, 터치 7개) 뜨고, 계속하기로 풀린다
-      const pz = await page.evaluate(() => { const G = window.__G, D = G.DU; D.pz = 1; const t0 = D.t; G.tick(30, 1000 / 30); const n = btns.length, same = D.t === t0; btns[0].cb(); G.tick(5, 1000 / 30); return { n, same, off: !D.pz, moved: D.t > t0 } });
+      const pz = await page.evaluate(() => { const G = window.__G, D = G.DU; if (D.pick) { G.duelPick(0); G.tick(3, 1000 / 30) } /* 시작 교전으로 20초 안에 2레벨이 될 수 있다: 특성 창부터 닫는다 */ D.pz = 1; const t0 = D.t; G.tick(30, 1000 / 30); const n = btns.length, same = D.t === t0; btns[0].cb(); G.tick(5, 1000 / 30); return { n, same, off: !D.pz, moved: D.t > t0 } });
       info.pause = pz; if (pz.n !== (kind === 'pc' ? 6 : 7) || !pz.same || !pz.off || !pz.moved) ok = false;
       // 효과음 끄기: 끄면 play()가 소리를 안 내고 true를 돌려준다. 앱이 뒤로 가면(visibilitychange) 저절로 멈춘다
       const snd = await page.evaluate(() => { const G = window.__G, D = G.DU; SV.sfxOff = true; const muted = play('nope', 1, 1) === true; SV.sfxOff = false; Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); const hid = !!D.pz; Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); D.pz = 0; return { muted, hid, vib: typeof vib === 'function' } });
