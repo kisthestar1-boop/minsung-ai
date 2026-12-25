@@ -21,11 +21,11 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     const G = window.__G, D = G.DU, Hh = D.H[1], u = Hh.u, geo = G.geo();
     const es = u ? D.units.filter(o => o.side < 0 && o.hp > 0 && !o.dead && !(o.spawnT > 0)) : [];
     let near = null, bd = 1e9; for (const o of es) { const d = Math.hypot(o.x - u.x, (o.y - u.y) * 1.4); if (d < bd) { bd = d; near = o } }
-    const B = (typeof btns !== 'undefined' ? btns : []).map(b => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h), b.act || '']);
+    const B = (typeof btns !== 'undefined' ? btns : []).map(b => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h), b.act || b.id || '']);
     const psk = Hh.psk || {};
     return { t: D.t, done: D.done, pick: !!D.pick, shop: !!D.shop, lv: Hh.lv, dead: Hh.dead > 0, hp: u ? u.hp / u.hpMax : 0, mp: u ? u.mp : 0, ux: u ? u.x : 0, uy: u ? u.y : 0, near: near ? { x: near.x, y: near.y, d: bd } : null, pts: Hh.lv - ((psk.pmark || 0) + (psk.pimmo || 0) + (psk.pfist || 0) + (psk.pdash || 0)), psk, cdMark: u ? (u.skT.pmark || 0) : 0, W: G.W, FB: geo.FB, DW: geo.DW, LY: geo.LY, kills: D.kills || 0, en: D.en, me: D.me.hp / D.me.max, foe: D.foe.hp / D.foe.max, B, banner: D.banner && D.banner.txt };
   });
-  const log = []; let shotN = 1, lastShot = -99, stickOn = false, stickO = null, t0 = Date.now();
+  const log = []; let buys = 0, shotN = 1, lastShot = -99, stickOn = false, stickO = null, t0 = Date.now();
   const tapC = async (x, y) => { const p = await c2s(x, y); await touch('touchStart', [{ x: p.x, y: p.y, id: 5 }]); await page.waitForTimeout(40); await touch('touchEnd', []); if (stickOn) { stickOn = false } };
   while ((Date.now() - t0) / 1000 < SEC) {
     const s = await look();
@@ -33,7 +33,10 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     if (s.done) break;
     const bc = a => { const b = s.B.find(b => b[4] === a); return b ? [b[0] + b[2] / 2, b[1] + b[3] / 2] : null };
     if (s.pick) { await page.waitForTimeout(1500); await page.screenshot({ path: DIR + '/' + String(shotN++).padStart(2, '0') + '-pick.png' }); const b = s.B.filter(b => b[2] > 100 && b[3] > 100)[0] || s.B[0]; if (b) await tapC(b[0] + b[2] / 2, b[1] + b[3] / 2); await page.waitForTimeout(300); continue }
+    // 장비: 창이 열려 있으면 살 수 있는 것을 누르고, 금화가 넉넉하면 장비 버튼을 눌러 연다(사람처럼 가끔)
+    if (s.shop) { const ks = ['buy_sw', 'buy_ar', 'buy_bt'].sort(() => Math.random() - .5); let c = null; for (const k of ks) { c = bc(k); if (c) break } const en0 = s.en; if (c) { await tapC(c[0], c[1]); await page.waitForTimeout(350); buys++ } const s2 = await look(); if (s2.en >= en0 - .5 || Math.random() < .5) { if (!s2.dead && s2.shop) { const b = bc('shop'); if (b) await tapC(b[0], b[1]) } if (s2.en >= en0 - .5) buys-- } if (s.dead) await page.waitForTimeout(600); continue }
     if (s.dead) { await page.waitForTimeout(500); continue }
+    if (s.en >= 60 && Math.random() < .08) { const b = bc('shop'); if (b) { await tapC(b[0], b[1]); await page.waitForTimeout(250); continue } }
     // 스킬 포인트가 있으면 스킬 버튼을 눌러 배운다(처음 배우는 것은 버튼, 올리는 것은 초록 +)
     if (s.pts > 0 && Math.random() < .3) {
       const k = ['pmark', 'pimmo', 'pdash'][Math.floor(Math.random() * 3)], c = bc('learn_' + k) || (!s.psk[k] && bc(k));
@@ -60,6 +63,6 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
   }
   const end = await look();
   const ft = await page.evaluate(() => { const a = window.__ft.slice(10).sort((x, y) => x - y); return { n: a.length, avg: +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1), p95: +a[Math.floor(a.length * .95)].toFixed(1), max: +a[a.length - 1].toFixed(1) } });
-  console.log(JSON.stringify({ log, end: { t: +end.t.toFixed(0), done: end.done, lv: end.lv, kills: end.kills, me: end.me, foe: end.foe }, frame: ft, errors }, null, 1));
+  console.log(JSON.stringify({ log, end: { t: +end.t.toFixed(0), done: end.done, lv: end.lv, kills: end.kills, buys, en: Math.floor(end.en), me: end.me, foe: end.foe }, frame: ft, errors }, null, 1));
   await browser.close();
 })();
