@@ -7,7 +7,7 @@ const DIR = process.argv[2] || '';
   if (DIR) require('fs').mkdirSync(DIR, { recursive: true });
   const grab = (name) => page.evaluate((name) => {
     const G = window.__G, cv = document.getElementById('c'), k = cv.clientWidth / G.W;
-    const L = (typeof btnsP !== 'undefined' && btnsP.length ? btnsP : btns).filter(b => !(b.w >= G.W * .9 && b.h >= G.H * .9));
+    const L = (typeof btnsP !== 'undefined' && btnsP.length ? btnsP : btns).filter(b => !(b.w >= G.W * .9 && b.h >= G.H * .9) && (b.act || b.id || b.t)); // 이름 없는 네모(병사 누르기)는 뺀다
     return { name, k: +k.toFixed(3), list: L.map(b => ({ id: b.act || b.id || b.t || '', w: Math.round(b.w * k), h: Math.round(b.h * k), x: Math.round(b.x * k), y: Math.round(b.y * k) })) };
   }, name);
   const out = [];
