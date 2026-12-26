@@ -16,7 +16,8 @@ function botInPage(level, seed) {
     if (level !== 'idle') {
       if (D.pick) { pickT += 1 / 30; if (pickT > (level === 'skilled' ? .5 : 2.5)) { G.duelPick(level === 'skilled' ? 0 : Math.floor(Math.random() * D.pick.ks.length)); pickT = 0; M.picks = (M.picks || 0) + 1 } }
       if (u) {
-        const es = D.units.filter(o => o.side < 0 && o.hp > 0 && !o.dead && !(o.spawnT > 0));
+        const IB = window.LOLT && window.LOLT.ib; // 33회차: 막힌 안쪽 탑('🛡 막힘')은 사람이라면 안 친다
+        const es = D.units.filter(o => o.side < 0 && o.hp > 0 && !o.dead && !(o.spawnT > 0) && !(IB && o.tw && o.inn && D.units.some(q => q.tw && !q.inn && q.side < 0 && q.tr === o.tr && q.hp > 0 && !q.dead)));
         let near = null, bd = 1e9; for (const o of es) { const d = Math.hypot(o.x - u.x, (o.y - u.y) * 1.4); if (d < bd) { bd = d; near = o } }
         const geo = G.geo(); const hpP = u.hp / u.hpMax;
         think -= 1 / 30;

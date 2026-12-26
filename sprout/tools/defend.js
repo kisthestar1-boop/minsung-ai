@@ -3,7 +3,7 @@
 const { open, enterLol } = require('./lib.js');
 (async () => {
   const { browser, page, errors } = await open('landscape');
-  await enterLol(page); await page.evaluate(() => { window.LOLT.df = 1 }); await page.waitForFunction(() => window.__G.DU.twInit && window.__G.DU.units.some(o => o.tw && o.side < 0), null, { timeout: 15000 }); await page.waitForTimeout(500);
+  await enterLol(page); await page.evaluate(() => { window.LOLT.df = 1; window.LOLT.ib = 0 /* 33회차: 안쪽 탑 막힘 규칙은 이 검사에서 끈다(바깥 탑을 세워 둔 채 안쪽 탑을 치는 검사라서) */ }); await page.waitForFunction(() => window.__G.DU.twInit && window.__G.DU.units.some(o => o.tw && o.side < 0), null, { timeout: 15000 }); await page.waitForTimeout(500);
   const run = (inner) => page.evaluate(async (inner) => {
     const G = window.__G, D = G.DU, h = D.H[1].u, e = D.H[-1].u;
     const keep = () => { D.units = D.units.filter(o => o.hero || o.tw); if (D.pick) G.duelPick(0) }; keep();
