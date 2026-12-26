@@ -20,7 +20,7 @@ const DIR = process.argv[2] || '/tmp/sprout-shots';
   const hit = a;
   // 다음 원은 걸어서 피한다(조이스틱 왼쪽)
   let b, dodged = 0;
-  for (let i = 0; i < 90; i++) { await page.waitForTimeout(100); b = await st(); if (b.bn && /붉은 원/.test(b.bn)) bn = b.bn; if (b.tele) await page.evaluate(() => { window.__G.DU.stick = { ox: 200, oy: 300, dx: -1, dy: 0 }; window.__G.K.hit = 0 }); else await page.evaluate(() => { window.__G.DU.stick = null }); if (b.dg >= 1) { if (!dodged) { dodged = 1; await page.screenshot({ path: DIR + '/tele-dodge.png' }) } break } }
+  for (let i = 0; i < 90; i++) { await page.waitForTimeout(100); b = await st(); if (b.bn && /붉은 원/.test(b.bn)) bn = b.bn; if (b.tele) await page.evaluate(() => { window.__G.DU.stick = { ox: 200, oy: 300, dx: -1, dy: 0 }; window.__G.K.hit = 1 /* 35회차: 공격 버튼을 누른 채로도 붉은 원에서는 걸어 나갈 수 있어야 한다(tvm) */ }); else await page.evaluate(() => { window.__G.DU.stick = null }); if (b.dg >= 1) { if (!dodged) { dodged = 1; await page.screenshot({ path: DIR + '/tele-dodge.png' }) } break } }
   // 끄면(tv 0) 더 안 나온다
   await page.evaluate(() => { window.LOLT.tv = 0; const D = window.__G.DU, u = D.H[1].u; D.stick = null; u.x = window.__tw.x - 60; u.y = window.__tw.y + 6 });
   const n0 = (await st()).n; await page.waitForTimeout(7000); const c = await st();
