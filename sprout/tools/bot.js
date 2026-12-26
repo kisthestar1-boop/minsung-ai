@@ -57,14 +57,18 @@ function botInPage(level, seed) {
     if (M.firstKill == null && (D2.kills || 0) > 0) M.firstKill = +D2.t.toFixed(1);
     if (D2.twInit) { const et = D2.units.filter(o => o.tw && o.side < 0 && o.hp > 0).length, mt = D2.units.filter(o => o.tw && o.side > 0 && o.hp > 0).length; if (M.tw1 == null && et < 6) M.tw1 = +D2.t.toFixed(1); if (M.mtw1 == null && mt < 6) M.mtw1 = +D2.t.toFixed(1) }
     const dead = H2.dead > 0; if (dead && !prevDead) M.deaths++; prevDead = dead;
-    if (u2) { const a = u2.skT.pmark || 0, b = u2.skT.pdash || 0; if (a > prevMark + 1) M.casts++; if (b > prevDash + 1) M.casts++; prevMark = a; prevDash = b }
+    if (u2) { const a = u2.skT.pmark || 0, b = u2.skT.pdash || 0; if (a > prevMark + 1) { M.casts++; M.cMark = (M.cMark || 0) + 1 } if (b > prevDash + 1) { M.casts++; M.cDash = (M.cDash || 0) + 1 } prevMark = a; prevDash = b }
+    // 23회차: 서리가 쓰러진 자리와 그때 둘레(우리 병사 수·자기 병사 수·우리 탑 근처인지·자기 탑 근처인지)
+    { const hkN = D2.hk || 0; if (hkN > (M._hk || 0) && M._pe) { (M.fk = M.fk || []).push(Object.assign({ t: +D2.t.toFixed(0) }, M._pe)) } M._hk = hkN;
+      const e = D2.H[-1].u; if (e && e.hp > 0) { const us = D2.units, near = (o, r) => Math.hypot(o.x - e.x, (o.y - e.y) * 1.4) < r;
+        M._pe = { x: Math.round(e.x), al: us.filter(o => o.side > 0 && !o.tw && o.hp > 0 && o !== u2 && near(o, 170)).length, fo: us.filter(o => o.side < 0 && !o.tw && o.hp > 0 && o !== e && near(o, 170)).length, mt: us.some(o => o.tw && o.side > 0 && o.hp > 0 && near(o, 230)) ? 1 : 0, et: us.some(o => o.tw && o.side < 0 && o.hp > 0 && near(o, 230)) ? 1 : 0, lv: D2.H[-1].lv, mlv: H2.lv, hd: u2 ? Math.round(Math.hypot(u2.x - e.x, u2.y - e.y)) : -1 } } }
     for (const s of [30, 60, 120, 180, 240, 300]) if (M.lvAt[s] == null && D2.t >= s) M.lvAt[s] = H2.lv;
     if (D2.t <= 120) M.dry2 = M.dry || 0;
     if (D2.t <= 120) { M.ev2 = { kills: D2.kills || 0, lv: H2.lv, casts: M.casts, gold: Math.floor(D2.en), picks: M.picks || 0 } }
   }
   const D = G.DU; G.K.hit = 0; D.stick = null;
   const ms = M.ms.sort((a, b) => a - b);
-  return { tw1: M.tw1, mtw1: M.mtw1, level, win: !!(D.done && D.done.win), t: +D.t.toFixed(1), firstKill: M.firstKill, deaths: M.deaths, hk: D.hk || 0, fmN: D.fmN || 0, frN: D.frN || 0, buys: M.buys || 0, casts: M.casts, immoN: M.immoN || 0, dry2: +(M.dry2 || 0).toFixed(1), kills: D.kills || 0, lost: D.lost || 0, lv: D.H[1].lv, elv: D.H[-1].lv, done: JSON.stringify(D.done), steps, lvAt: M.lvAt, ev2: M.ev2, me: +(D.me.hp / D.me.max).toFixed(2), foe: +(D.foe.hp / D.foe.max).toFixed(2), msAvg: +(ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(2), msP95: +ms[Math.floor(ms.length * .95)].toFixed(2), timeout: !D.done };
+  return { tw1: M.tw1, mtw1: M.mtw1, level, win: !!(D.done && D.done.win), t: +D.t.toFixed(1), firstKill: M.firstKill, deaths: M.deaths, hk: D.hk || 0, fmN: D.fmN || 0, frN: D.frN || 0, buys: M.buys || 0, casts: M.casts, cMark: M.cMark || 0, cDash: M.cDash || 0, fk: M.fk || [], immoN: M.immoN || 0, dry2: +(M.dry2 || 0).toFixed(1), kills: D.kills || 0, lost: D.lost || 0, lv: D.H[1].lv, elv: D.H[-1].lv, done: JSON.stringify(D.done), steps, lvAt: M.lvAt, ev2: M.ev2, me: +(D.me.hp / D.me.max).toFixed(2), foe: +(D.foe.hp / D.foe.max).toFixed(2), msAvg: +(ms.reduce((a, b) => a + b, 0) / ms.length).toFixed(2), msP95: +ms[Math.floor(ms.length * .95)].toFixed(2), timeout: !D.done };
 }
 const avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : null;
 (async () => {
@@ -86,11 +90,12 @@ const avg = a => a.length ? +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1
     const fk = rs.filter(r => r.firstKill != null).map(r => r.firstKill);
     summary[level] = {
       판수: rs.length, 승률: Math.round(100 * rs.filter(r => r.win).length / rs.length), 판길이초: avg(rs.map(r => r.t)), 시간초과판: rs.filter(r => r.timeout || /time/.test(r.done) || r.t >= 479).length,
-      첫처치초: avg(fk), 사망: avg(rs.map(r => r.deaths)), 서리잡음: avg(rs.map(r => r.hk)), 서리늦은후퇴: avg(rs.map(r => r.fmN)), 열매먹음: avg(rs.map(r => r.frN)), 장비구매: avg(rs.map(r => r.buys)), 스킬사용: avg(rs.map(r => r.casts)), 두르기켬: avg(rs.map(r => r.immoN)), '2분_마나모자란초': avg(rs.map(r => r.dry2)), 처치: avg(rs.map(r => r.kills)), 최종레벨: avg(rs.map(r => r.lv)), 적레벨: avg(rs.map(r => r.elv)),
+      첫처치초: avg(fk), 사망: avg(rs.map(r => r.deaths)), 서리잡음: avg(rs.map(r => r.hk)), 서리늦은후퇴: avg(rs.map(r => r.fmN)), 열매먹음: avg(rs.map(r => r.frN)), 장비구매: avg(rs.map(r => r.buys)), 스킬사용: avg(rs.map(r => r.casts)), 두르기켬: avg(rs.map(r => r.immoN)), 각인: avg(rs.map(r => r.cMark)), 질주: avg(rs.map(r => r.cDash)), '2분_마나모자란초': avg(rs.map(r => r.dry2)), 처치: avg(rs.map(r => r.kills)), 최종레벨: avg(rs.map(r => r.lv)), 적레벨: avg(rs.map(r => r.elv)),
       첫탑부숨초: avg(rs.filter(r => r.tw1 != null).map(r => r.tw1)), 첫탑잃음초: avg(rs.filter(r => r.mtw1 != null).map(r => r.mtw1)), '2분_처치': avg(rs.map(r => r.ev2.kills)), '2분_레벨': avg(rs.map(r => r.ev2.lv)), '2분_스킬사용': avg(rs.map(r => r.ev2.casts)), '2분_금화': avg(rs.map(r => r.ev2.gold)),
       레벨곡선: [30, 60, 120, 180, 240, 300].map(s => avg(rs.filter(r => r.lvAt[s] != null).map(r => r.lvAt[s]))).join('/'),
       내성: avg(rs.map(r => r.me * 100)), 적성: avg(rs.map(r => r.foe * 100)), 프레임ms평균: avg(rs.map(r => r.msAvg)), 프레임msP95: avg(rs.map(r => r.msP95)),
     };
+    { const f = [].concat(...rs.map(r => r.fk)); if (f.length) summary[level].서리쓰러진곳 = { 횟수: f.length, 평균x: avg(f.map(o => o.x)), 우리병사: avg(f.map(o => o.al)), 서리병사: avg(f.map(o => o.fo)), 우리탑옆: Math.round(100 * f.filter(o => o.mt).length / f.length) + '%', 자기탑옆: Math.round(100 * f.filter(o => o.et).length / f.length) + '%', 서리레벨: avg(f.map(o => o.lv)), 내레벨: avg(f.map(o => o.mlv)), 시각: avg(f.map(o => o.t)), x분포: [0, 600, 1000, 1400, 1800, 2400].map((x, i, a) => i < a.length - 1 ? f.filter(o => o.x >= x && o.x < a[i + 1]).length : null).filter(v => v != null).join('/') } }
     if (process.env.RAW) console.log(JSON.stringify(rs.map(r => [r.win, r.t, r.done, r.steps, r.deaths, r.me, r.foe])));
     console.log(level, JSON.stringify(summary[level]));
   }

@@ -27,9 +27,9 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     const edge = !!u && u.x > geo.DW - 140; const cov = !!u && D.units.some(o => o !== u && !o.dead && (o.tw || o.hero) && o.y > u.y && o.y - u.y < 70 && Math.abs(o.x - u.x) < 26), off = !!q && (q[0] < 20 || q[0] > G.W - 20 || q[1] < 40 || q[1] > G.H + 10);
     const dbg = { cam: Math.round(D.cam), camT: D.camT, camY: Math.round(D.camY || 0), intro: D.intro, sel: D.sel, modeSel: D.modeSel, rpg: G.SV.rpg, view: D.view, pz: D.pz, hs: D.hs, ux: u ? Math.round(u.x) : 0, lock: D.lock ? [D.lock.k, Math.round(D.lock.x), Math.round(D.lock.y), !!D.lock.hero, !!D.lock.tw, D.lock.ret] : null, stick: !!D.stick, lun: u ? u.lun : 0, DW: Math.round(geo.DW), Z: geo.DZ };
     const nearK = u ? es.filter(o => Math.hypot(o.x - u.x, (o.y - u.y) * 1.6) < 190).map(o => o.k + (o.hero ? '*' : '')).join(',') + (typeof dRX === 'function' && u.x > dRX() - 260 ? ',castle' : '') : '';
-    return { rs: u ? (u.rsN || 0) : 0, nearK, dbg, edge, cov, off, scr: q ? [Math.round(q[0] * ks), Math.round(q[1] * ks)] : null, t: D.t, done: D.done, pick: !!D.pick, shop: !!D.shop, lv: Hh.lv, dead: Hh.dead > 0, hp: u ? u.hp / u.hpMax : 0, mp: u ? u.mp : 0, ux: u ? u.x : 0, uy: u ? u.y : 0, near: near ? { x: near.x, y: near.y, d: bd } : null, pts: Hh.lv - ((psk.pmark || 0) + (psk.pimmo || 0) + (psk.pfist || 0) + (psk.pdash || 0)), psk, cdMark: u ? (u.skT.pmark || 0) : 0, W: G.W, FB: geo.FB, DW: geo.DW, LY: geo.LY, kills: D.kills || 0, en: D.en, me: D.me.hp / D.me.max, foe: D.foe.hp / D.foe.max, B, banner: D.banner && D.banner.txt };
+    return { rs: u ? (u.rsN || 0) : 0, nearK, dbg, edge, cov, off, scr: q ? [Math.round(q[0] * ks), Math.round(q[1] * ks)] : null, t: D.t, done: D.done, pick: !!D.pick, shop: !!D.shop, lv: Hh.lv, dead: Hh.dead > 0, hp: u ? u.hp / u.hpMax : 0, mp: u ? u.mp : 0, ux: u ? u.x : 0, uy: u ? u.y : 0, near: near ? { x: near.x, y: near.y, d: bd } : null, pts: Hh.lv - ((psk.pmark || 0) + (psk.pimmo || 0) + (psk.pfist || 0) + (psk.pdash || 0)), psk, cdMark: u ? (u.skT.pmark || 0) : 0, cdDash: u ? (u.skT.pdash || 0) : 0, W: G.W, FB: geo.FB, DW: geo.DW, LY: geo.LY, kills: D.kills || 0, en: D.en, me: D.me.hp / D.me.max, foe: D.foe.hp / D.foe.max, B, banner: D.banner && D.banner.txt };
   });
-  const log = []; let rT0 = null, rLog = [], lastCov = -9, retreat = false, retreats = 0, buys = 0, shotN = 1, lastShot = -99, stickOn = false, stickO = null, t0 = Date.now();
+  const log = []; let dashN = 0, rT0 = null, rLog = [], lastCov = -9, retreat = false, retreats = 0, buys = 0, shotN = 1, lastShot = -99, stickOn = false, stickO = null, t0 = Date.now();
   const tapC = async (x, y) => { const p = await c2s(x, y); await touch('touchStart', [{ x: p.x, y: p.y, id: 5 }]); await page.waitForTimeout(40); await touch('touchEnd', []); if (stickOn) { stickOn = false } };
   while ((Date.now() - t0) / 1000 < SEC) {
     const s = await look();
@@ -44,7 +44,8 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     if (s.en >= 60 && Math.random() < .08) { const b = bc('shop'); if (b) { await tapC(b[0], b[1]); await page.waitForTimeout(250); continue } }
     // 스킬 포인트가 있으면 스킬 버튼을 눌러 배운다(처음 배우는 것은 버튼, 올리는 것은 초록 +)
     if (s.pts > 0 && Math.random() < .3) {
-      const k = ['pmark', 'pimmo', 'pdash'][Math.floor(Math.random() * 3)], c = bc('learn_' + k) || (!s.psk[k] && bc(k));
+      const k = (s.lv >= 4 && !s.psk.pdash) ? 'pdash' : ['pmark', 'pimmo', 'pdash'][Math.floor(Math.random() * 3)], // 23회차: 4레벨이면 질주부터 배운다
+      c = bc('learn_' + k) || (!s.psk[k] && bc(k));
       if (c) await tapC(c[0], c[1]);
       await page.waitForTimeout(150); continue;
     }
@@ -53,7 +54,8 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     if (retreat) { const o = await c2s(300, 330), e = await c2s(240, 330); await touch('touchStart', [{ x: o.x, y: o.y, id: 1 }]); await page.waitForTimeout(30); await touch('touchMove', [{ x: (o.x + e.x) / 2, y: o.y, id: 1 }]); await touch('touchMove', [{ x: e.x, y: e.y, id: 1 }]); await page.waitForTimeout(450); await touch('touchEnd', []); retreats++; continue }
     if (s.near && s.near.d < 100) {
       // 가까우면 공격 버튼 연타, 가끔 불의 각인
-      const cm = bc('pmark'), ch = bc('hit');
+      const cm = bc('pmark'), ch = bc('hit'), cv = bc('pdash');
+      if (cv && s.psk.pdash && s.cdDash <= 0 && s.mp >= 150) { await tapC(cv[0], cv[1]); dashN++; for (const w of [120, 260]) { await page.waitForTimeout(w); await page.screenshot({ path: DIR + '/dash' + dashN + '-' + w + '.png' }) } continue } // 23회차: 질주를 쓰고 바로 화면을 찍는다
       if (cm && s.psk.pmark && s.cdMark <= 0 && s.mp >= 60 && Math.random() < .3) { await tapC(cm[0], cm[1]); await page.waitForTimeout(120) }
       else if (ch) { // 공격 버튼을 누르고 있기(연속 공격). 손가락이 살짝 미끄러져도 되는지 같이 본다.
         const p = await c2s(ch[0], ch[1]); await touch('touchStart', [{ x: p.x, y: p.y, id: 7 }]); await page.waitForTimeout(60);
