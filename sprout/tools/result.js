@@ -9,7 +9,7 @@ const DIR = process.argv[2] || '/tmp/sprout-result', KIND = process.argv[3] || '
   for (const how of ['win', 'lose', 'time']) {
     await enterLol(page);
     await page.waitForTimeout(1500);
-    await page.evaluate(h => { const D = window.__G.DU; D.kills = 87; D.twK = 3; D.dth = h === 'lose' ? 4 : 1; if (h === 'win') D.foe.hp = 0; else if (h === 'lose') D.me.hp = 0; else { D.me.hp = D.me.max * .41; D.foe.hp = D.foe.max * .16; D.t = D.tl - .2 } }, how);
+    await page.evaluate(h => { const D = window.__G.DU; D.kills = 87; D.kH = 31; D.twK = 3; D.dth = h === 'lose' ? 4 : 1; if (h === 'win') D.foe.hp = 0; else if (h === 'lose') D.me.hp = 0; else { D.me.hp = D.me.max * .41; D.foe.hp = D.foe.max * .16; D.t = D.tl - .2 } }, how);
     await page.waitForFunction(() => window.__G.DU.done && window.__G.DU.T > 1.8, null, { timeout: 15000 });
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${DIR}/${KIND}-${how}.png` });

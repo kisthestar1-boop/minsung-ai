@@ -33,7 +33,7 @@ function botInPage(level, seed) {
           if (near && bd < 300 && psk.pmark && (u.skT.pmark || 0) <= 0 && u.mp >= 60 && (level === 'skilled' || Math.random() < .02)) G.P.hx = 1;
           if (level === 'skilled' && psk.pimmo) { const c = es.filter(o => Math.hypot(o.x - u.x, (o.y - u.y) * 1.5) < 90).length; if ((c >= 2 && !u.immo && u.mp > 130) || ((c === 0 || u.mp < 70) && u.immo)) { G.P.hc = 1; if (!u.immo) M.immoN = (M.immoN || 0) + 1 } } // 각인 쓸 마나(60)는 남긴다
           if (u.mp < 60 && psk.pmark) M.dry = (M.dry || 0) + 1 / 30;
-          if (level === 'skilled' && psk.pdash && (u.skT.pdash || 0) <= 0 && u.mp >= 150 && near && bd < 200 && Math.abs(near.y - u.y) < 40) G.P.hv = 1;
+          if (level === 'skilled' && psk.pdash && (u.skT.pdash || 0) <= 0 && u.mp >= ((window.LOLT && window.LOLT.dm) || 150) && near && bd < 200 && Math.abs(near.y - u.y) < 40) G.P.hv = 1;
         }
         // 이동
         if (level === 'skilled') { if (hpP < .25) mode = 'back'; else if (hpP > .6) mode = 'go' } else mode = 'go';

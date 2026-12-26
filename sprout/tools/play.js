@@ -55,7 +55,7 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     if (s.near && s.near.d < 100) {
       // 가까우면 공격 버튼 연타, 가끔 불의 각인
       const cm = bc('pmark'), ch = bc('hit'), cv = bc('pdash');
-      if (cv && s.psk.pdash && s.cdDash <= 0 && s.mp >= 150) { await tapC(cv[0], cv[1]); dashN++; for (const w of [120, 260]) { await page.waitForTimeout(w); await page.screenshot({ path: DIR + '/dash' + dashN + '-' + w + '.png' }) } continue } // 23회차: 질주를 쓰고 바로 화면을 찍는다
+      if (cv && s.psk.pdash && s.cdDash <= 0 && s.mp >= 110) { await tapC(cv[0], cv[1]); dashN++; for (const w of [120, 260]) { await page.waitForTimeout(w); await page.screenshot({ path: DIR + '/dash' + dashN + '-' + w + '.png' }) } continue } // 23회차: 질주를 쓰고 바로 화면을 찍는다
       if (cm && s.psk.pmark && s.cdMark <= 0 && s.mp >= 60 && Math.random() < .3) { await tapC(cm[0], cm[1]); await page.waitForTimeout(120) }
       else if (ch) { // 공격 버튼을 누르고 있기(연속 공격). 손가락이 살짝 미끄러져도 되는지 같이 본다.
         const p = await c2s(ch[0], ch[1]); await touch('touchStart', [{ x: p.x, y: p.y, id: 7 }]); await page.waitForTimeout(60);
