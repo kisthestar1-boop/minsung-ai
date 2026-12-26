@@ -26,7 +26,14 @@ const DIR = process.argv[2] || '/tmp/sprout-skill';
   const ring = async mp => { await page.evaluate(mp => { const G = window.__G, D = G.DU, u = D.H[1].u; u.hp = u.hpMax; u.mp = mp; u.skT.pmark = 0; if (D.pick) G.duelPick(0); G.tick(1, 16) }, mp); return page.evaluate(() => window.__G.DU.mkRdy) };
   out.ringOn = await ring(200); await page.screenshot({ path: DIR + '/ring-on.png' });
   out.ringOff = await ring(10); await page.screenshot({ path: DIR + '/ring-off.png' });
-  out.ok = out.ringOn === 1 && out.ringOff === 0 && out.casts40 >= 4;
+  // ⑤ 질주(22회차): 3레벨에는 잠겨 있고 'Lv4' 글이 보인다 → 4레벨에 배울 수 있다 → 쓰면 쿨이 dc(30)에서 줄어든다. 각인 숫자는 스킬 숫자(sk)로 뜨고 머리 위 🔥이 대상을 따라간다.
+  out.dash = await page.evaluate(() => { const G = window.__G, D = G.DU, Hh = D.H[1], u = Hh.u, R = {}; Hh.psk.pdash = 0; Hh.lv = 3; R.can3 = pCanLearn(Hh, 'pdash'); if (D.pick) G.duelPick(0); G.tick(1, 16); return R });
+  await page.screenshot({ path: DIR + '/dash-locked.png' });
+  Object.assign(out.dash, await page.evaluate(() => { const G = window.__G, D = G.DU, Hh = D.H[1], u = Hh.u, R = {}; Hh.lv = 4; R.can4 = pCanLearn(Hh, 'pdash'); Hh.psk.pdash = 1; u.mp = u.mpMax; u.skT.pdash = 0; G.P.hv = 1; G.tick(1, 33); R.cd0 = +(u.skT.pdash || 0).toFixed(1); for (let i = 0; i < 90; i++) { if (D.pick) G.duelPick(0); u.hp = u.hpMax; G.tick(1, 1000 / 30) } R.cd3 = +(u.skT.pdash || 0).toFixed(1);
+    const f = D.units.filter(o => o.side < 0 && !o.tw && o.hp > 0 && !(o.spawnT > 0)).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y))[0]; if (f) { f.hp = f.hpMax = 9999; u.x = f.x - 60; u.y = f.y; u.mp = u.mpMax; u.skT.pmark = 0; G.P.hx = 1; for (let i = 0; i < 20; i++) { u.hp = u.hpMax; G.tick(1, 1000 / 30) } R.skNum = D.fx.filter(q => q.mp && q.sk).length; R.mark = D.fx.filter(q => q.fo === f).length } return R }));
+  await page.screenshot({ path: DIR + '/brand.png' });
+  out.dashOk = out.dash.can3 === false && out.dash.can4 === true && out.dash.cd0 > 25 && out.dash.cd0 <= 30 && out.dash.cd3 < out.dash.cd0 - 2 && out.dash.skNum >= 1 && out.dash.mark === 1;
+  out.ok = out.ringOn === 1 && out.ringOff === 0 && out.casts40 >= 4 && out.dashOk;
   console.log(JSON.stringify(out), errors.length ? 'ERRORS ' + errors.join('|') : '', out.ok ? 'SKILL OK' : 'SKILL FAIL');
   await browser.close();
 })();
