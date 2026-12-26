@@ -11,11 +11,11 @@ const { open, enterLol } = require('./lib.js');
     h.hpMax = h.hp = 1e7; e.hpMax = e.hp = 1e7; e.ret = 0; e.fgT = 99; e.fgE = 0; if (inner === 1) { e.dfC = 0; e.dfE = 0 } tw.hpMax = tw.hp = 1e9;
     h.x = tw.x - 52; h.y = tw.y + 40; e.x = tw.x - 620; e.y = h.y; D.lock = tw; const d0 = Math.hypot(e.x - tw.x, e.y - tw.y); let minD = d0, came = 0, ban = 0; const c0 = e.dfC || 0;
     G.K.hit = 1;
-    for (let i = 0; i < 80; i++) { await new Promise(r => setTimeout(r, 100)); keep(); h.x = tw.x - 52; h.y = tw.y + 40; G.K.hit = 1; D.lock = tw; if ((e.dfC || 0) !== c0) came = 1; if (D.banner && /지키러/.test(D.banner.txt)) ban = 1; minD = Math.min(minD, Math.hypot(e.x - h.x, e.y - h.y)) }
+    for (let i = 0; i < 80; i++) { await new Promise(r => setTimeout(r, 100)); keep(); h.x = tw.x - 52; h.y = tw.y + 40; G.K.hit = 1; D.lock = tw; if ((e.dfC || 0) !== c0) came = 1; if (D.banner && /지키러/.test(D.banner.txt)) ban = 1; if (D.banner && inner === 1) (window.__bl = window.__bl || {})[D.banner.txt] = Math.round(D.t); minD = Math.min(minD, Math.hypot(e.x - h.x, e.y - h.y)) }
     G.K.hit = 0;
     return { inner, hitTw: tw.hhT != null, came, ban, d0: Math.round(d0), minD: Math.round(minD), dfLeft: Math.round((e.dfC || 0) - D.t) };
   }, inner);
-  const a = await run(1), b = await run(2), c = await run(0);
+  const a = await run(1); console.log(JSON.stringify(await page.evaluate(() => window.__bl))); const b = await run(2), c = await run(0);
   console.log(JSON.stringify({ a, b, c }));
   const bad = !a.came || !a.ban || a.minD > 200 || b.came || c.came;
   console.log(errors.length || bad ? 'DEFEND FAIL ' + JSON.stringify(errors) : 'DEFEND OK');
