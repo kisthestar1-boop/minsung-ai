@@ -9,11 +9,11 @@ const DIR = process.argv[2] || '/tmp/sprout-result', KIND = process.argv[3] || '
   for (const how of ['win', 'lose', 'time']) {
     await enterLol(page);
     await page.waitForTimeout(1500);
-    await page.evaluate(h => { const D = window.__G.DU; D.kills = 87; D.kH = 31; D.twK = 3; D.dth = h === 'lose' ? 4 : 1; if (h === 'win') D.foe.hp = 0; else if (h === 'lose') D.me.hp = 0; else { D.me.hp = D.me.max * .41; D.foe.hp = D.foe.max * .16; D.t = D.tl - .2 } }, how);
+    await page.evaluate(h => { const D = window.__G.DU; if (h === 'win') window.__G.SV.lolRec = { k: 20, h: 0 }; if (h === 'lose') D.hk = 2; D.kills = 87; D.kH = 31; D.twK = 3; D.dth = h === 'lose' ? 4 : 1; if (h === 'win') D.foe.hp = 0; else if (h === 'lose') D.me.hp = 0; else { D.me.hp = D.me.max * .41; D.foe.hp = D.foe.max * .16; D.t = D.tl - .2 } }, how);
     await page.waitForFunction(() => window.__G.DU.done && window.__G.DU.T > 1.8, null, { timeout: 15000 });
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${DIR}/${KIND}-${how}.png` });
-    const r = await page.evaluate(() => { const D = window.__G.DU; return { win: D.done.win, tm: D.done.tm, mp: D.done.mp, fp: D.done.fp } });
+    const r = await page.evaluate(() => { const D = window.__G.DU; return { win: D.done.win, tm: D.done.tm, mp: D.done.mp, fp: D.done.fp, rc: D.done.rc } });
     // '한 판 더' 버튼 가운데를 눌러 새 판이 시작되는지
     const P = await page.evaluate(() => { const G = window.__G, cv = document.getElementById('c'), k = cv.clientWidth / G.W; const py = Math.max(24, Math.min(84, (G.H - 340) / 2)), x = G.W / 2, y = py + 258 + 32; const lx = cv.offsetLeft + x * k, ly = cv.offsetTop + y * k; return (typeof ROT !== 'undefined' && ROT) ? { x: innerWidth - ly, y: lx } : { x: lx, y: ly } });
     const sx = P.x, sy = P.y;
@@ -21,6 +21,7 @@ const DIR = process.argv[2] || '/tmp/sprout-result', KIND = process.argv[3] || '
     await page.waitForTimeout(700);
     const again = await page.evaluate(() => { const D = window.__G.DU; return !D.done && D.mode === 'lol' });
     console.log(how, JSON.stringify(r), 'again:', again);
+    if (how === 'win' && !(r.rc && r.rc[1])) bad++; if (how === 'lose' && !(r.rc && r.rc[4] && !r.rc[1])) bad++; // 28회차: 내 최고 기록(처치·서리 잡음)을 넘으면 칸에 별
     if (!again || (how === 'win') !== r.win && how !== 'time') bad++;
   }
   console.log(errors.length || bad ? 'RESULT FAIL ' + JSON.stringify(errors) : 'RESULT OK');
