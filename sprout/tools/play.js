@@ -27,9 +27,10 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     const edge = !!u && u.x > geo.DW - 140; const cov = !!u && D.units.some(o => o !== u && !o.dead && (o.tw || o.hero) && o.y > u.y && o.y - u.y < 70 && Math.abs(o.x - u.x) < 26), off = !!q && (q[0] < 20 || q[0] > G.W - 20 || q[1] < 40 || q[1] > G.H + 10);
     const dbg = { cam: Math.round(D.cam), camT: D.camT, camY: Math.round(D.camY || 0), intro: D.intro, sel: D.sel, modeSel: D.modeSel, rpg: G.SV.rpg, view: D.view, pz: D.pz, hs: D.hs, ux: u ? Math.round(u.x) : 0, lock: D.lock ? [D.lock.k, Math.round(D.lock.x), Math.round(D.lock.y), !!D.lock.hero, !!D.lock.tw, D.lock.ret] : null, stick: !!D.stick, lun: u ? u.lun : 0, DW: Math.round(geo.DW), Z: geo.DZ };
     const nearK = u ? es.filter(o => Math.hypot(o.x - u.x, (o.y - u.y) * 1.6) < 190).map(o => o.k + (o.hero ? '*' : '')).join(',') + (typeof dRX === 'function' && u.x > dRX() - 260 ? ',castle' : '') : '';
-    return { rs: u ? (u.rsN || 0) : 0, nearK, dbg, edge, cov, off, scr: q ? [Math.round(q[0] * ks), Math.round(q[1] * ks)] : null, t: D.t, done: D.done, pick: !!D.pick, shop: !!D.shop, lv: Hh.lv, dead: Hh.dead > 0, hp: u ? u.hp / u.hpMax : 0, mp: u ? u.mp : 0, ux: u ? u.x : 0, uy: u ? u.y : 0, near: near ? { x: near.x, y: near.y, d: bd } : null, pts: Hh.lv - ((psk.pmark || 0) + (psk.pimmo || 0) + (psk.pfist || 0) + (psk.pdash || 0)), psk, cdMark: u ? (u.skT.pmark || 0) : 0, cdDash: u ? (u.skT.pdash || 0) : 0, W: G.W, FB: geo.FB, DW: geo.DW, LY: geo.LY, kills: D.kills || 0, etw: D.units.filter(o => o.tw && o.side < 0 && o.hp > 0).length, mtw: D.units.filter(o => o.tw && o.side > 0 && o.hp > 0).length, bn: D.banner && D.banner.t > 0 ? D.banner.txt : '', en: D.en, me: D.me.hp / D.me.max, foe: D.foe.hp / D.foe.max, B, banner: D.banner && D.banner.txt };
+    const tvd = u ? (D.tele || []).find(t => t.tv && !t.hit && Math.hypot(u.x - t.x, (u.y - t.y) * 1.5) < t.r + 14) : null;
+    return { tele: tvd ? [Math.round(tvd.x), Math.round(tvd.y)] : null, tvN: D.tvN || 0, tvHt: D.tvHt || 0, tvDg: D.tvDg || 0, rs: u ? (u.rsN || 0) : 0, nearK, dbg, edge, cov, off, scr: q ? [Math.round(q[0] * ks), Math.round(q[1] * ks)] : null, t: D.t, done: D.done, pick: !!D.pick, shop: !!D.shop, lv: Hh.lv, dead: Hh.dead > 0, hp: u ? u.hp / u.hpMax : 0, mp: u ? u.mp : 0, ux: u ? u.x : 0, uy: u ? u.y : 0, near: near ? { x: near.x, y: near.y, d: bd } : null, pts: Hh.lv - ((psk.pmark || 0) + (psk.pimmo || 0) + (psk.pfist || 0) + (psk.pdash || 0)), psk, cdMark: u ? (u.skT.pmark || 0) : 0, cdDash: u ? (u.skT.pdash || 0) : 0, W: G.W, FB: geo.FB, DW: geo.DW, LY: geo.LY, kills: D.kills || 0, etw: D.units.filter(o => o.tw && o.side < 0 && o.hp > 0).length, mtw: D.units.filter(o => o.tw && o.side > 0 && o.hp > 0).length, bn: D.banner && D.banner.t > 0 ? D.banner.txt : '', en: D.en, me: D.me.hp / D.me.max, foe: D.foe.hp / D.foe.max, B, banner: D.banner && D.banner.txt };
   });
-  const log = [], bnLog = []; let tw1 = null, mtw1 = null, lastBn = '', dashN = 0, rT0 = null, rLog = [], lastCov = -9, retreat = false, retreats = 0, buys = 0, shotN = 1, lastShot = -99, stickOn = false, stickO = null, t0 = Date.now();
+  const log = [], bnLog = []; let tw1 = null, mtw1 = null, lastBn = '', dashN = 0, rT0 = null, rLog = [], lastCov = -9, retreat = false, retreats = 0, buys = 0, shotN = 1, lastShot = -99, stickOn = false, stickO = null, teleShot = 0, t0 = Date.now();
   const tapC = async (x, y) => { const p = await c2s(x, y); await touch('touchStart', [{ x: p.x, y: p.y, id: 5 }]); await page.waitForTimeout(40); await touch('touchEnd', []); if (stickOn) { stickOn = false } };
   while ((Date.now() - t0) / 1000 < SEC) {
     const s = await look();
@@ -52,6 +53,12 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
       await page.waitForTimeout(150); continue;
     }
     if (process.env.RETREAT !== '0') { if (s.hp < .3) { if (!retreat) rT0 = s.t; retreat = true } else if (s.hp > .75) { if (retreat && rT0 != null) rLog.push([+rT0.toFixed(0), +s.t.toFixed(0), +s.ux.toFixed(0)]); retreat = false } }
+    if (s.tele) { // 31회차: 붉은 원(안쪽 탑의 미리 보이는 한 방) 안에 있으면 사람처럼 0.25초 뒤 바깥쪽으로 끌어서 피한다
+      let ax = s.ux - s.tele[0], ay = s.uy - s.tele[1]; const am = Math.hypot(ax, ay); if (am < 6) { ax = -1; ay = 0 } else { ax /= am; ay /= am }
+      await page.waitForTimeout(250); const o = await c2s(300, 330), e = await c2s(300 + ax * 60, 330 + ay * 60);
+      await touch('touchStart', [{ x: o.x, y: o.y, id: 1 }]); await page.waitForTimeout(30); await touch('touchMove', [{ x: (o.x + e.x) / 2, y: (o.y + e.y) / 2, id: 1 }]); await touch('touchMove', [{ x: e.x, y: e.y, id: 1 }]);
+      if (!teleShot) { teleShot = 1; await page.screenshot({ path: DIR + '/tele-t' + Math.round(s.t) + '.png' }) }
+      await page.waitForTimeout(600); await touch('touchEnd', []); continue }
     if (retreat && s.rs && !s.nearK) { await page.waitForTimeout(400); continue } // 우리 방어탑 옆이고 적이 없으면 서서 쉰다
     if (retreat) { const o = await c2s(300, 330), e = await c2s(240, 330); await touch('touchStart', [{ x: o.x, y: o.y, id: 1 }]); await page.waitForTimeout(30); await touch('touchMove', [{ x: (o.x + e.x) / 2, y: o.y, id: 1 }]); await touch('touchMove', [{ x: e.x, y: e.y, id: 1 }]); await page.waitForTimeout(450); await touch('touchEnd', []); retreats++; continue }
     if (s.near && s.near.d < 100) {
@@ -75,6 +82,6 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
   }
   const end = await look();
   const ft = await page.evaluate(() => { const a = window.__ft.slice(10).sort((x, y) => x - y); return { n: a.length, avg: +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1), p95: +a[Math.floor(a.length * .95)].toFixed(1), max: +a[a.length - 1].toFixed(1) } });
-  console.log(JSON.stringify({ log, bnLog, end: { tw1, mtw1, t: +end.t.toFixed(0), done: end.done, lv: end.lv, kills: end.kills, buys, retreatSteps: retreats, retreatLog: rLog, en: Math.floor(end.en), me: end.me, foe: end.foe }, frame: ft, errors }, null, 1));
+  console.log(JSON.stringify({ log, bnLog, end: { tw1, mtw1, t: +end.t.toFixed(0), done: end.done, lv: end.lv, kills: end.kills, buys, tvN: end.tvN, tvHt: end.tvHt, tvDg: end.tvDg, retreatSteps: retreats, retreatLog: rLog, en: Math.floor(end.en), me: end.me, foe: end.foe }, frame: ft, errors }, null, 1));
   await browser.close();
 })();
