@@ -33,7 +33,7 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
   const tapC = async (x, y) => { const p = await c2s(x, y); await touch('touchStart', [{ x: p.x, y: p.y, id: 5 }]); await page.waitForTimeout(40); await touch('touchEnd', []); if (stickOn) { stickOn = false } };
   while ((Date.now() - t0) / 1000 < SEC) {
     const s = await look();
-    if (s.t - lastShot >= EVERY || s.done) { lastShot = s.t; await page.screenshot({ path: DIR + '/' + String(shotN++).padStart(2, '0') + '-t' + Math.round(s.t) + '.png' }); log.push({ t: +s.t.toFixed(0), lv: s.lv, hp: +s.hp.toFixed(2), kills: s.kills, en: Math.floor(s.en), me: +s.me.toFixed(2), foe: +s.foe.toFixed(2), banner: s.banner, scr: s.scr, ux: s.dbg.ux, dead: s.dead, nearK: s.nearK }) }
+    if (s.t - lastShot >= EVERY || s.done) { lastShot = s.t; await page.screenshot({ path: DIR + '/' + String(shotN++).padStart(2, '0') + '-t' + Math.round(s.t) + '.png' }); log.push({ t: +s.t.toFixed(0), lv: s.lv, hp: +s.hp.toFixed(2), mp: Math.round(s.mp), cd: +s.cdMark.toFixed(1), kills: s.kills, en: Math.floor(s.en), me: +s.me.toFixed(2), foe: +s.foe.toFixed(2), banner: s.banner, scr: s.scr, ux: s.dbg.ux, dead: s.dead, nearK: s.nearK }) }
     if (process.env.SHOT_COV && (s.cov || s.off || s.edge) && s.t - lastCov > 3) { lastCov = s.t; await page.screenshot({ path: DIR + '/cov-t' + Math.round(s.t) + (s.off ? '-off' : '') + '.png' }); log.push({ t: +s.t.toFixed(0), cov: s.cov, off: s.off, scr: s.scr, edge: s.edge, dbg: (s.off || s.edge) ? s.dbg : undefined }) }
     if (s.done) break;
     const bc = a => { const b = s.B.find(b => b[4] === a); return b ? [b[0] + b[2] / 2, b[1] + b[3] / 2] : null };
