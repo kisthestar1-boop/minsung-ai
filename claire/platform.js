@@ -124,6 +124,7 @@
   let sr = SR ? { ok: 'ok', no: '', ask: 'maybe' }[note()] ?? 'new' : '';
   // 브라우저의 음성 인식이 없거나 안 되면 우리 받아쓰기(ear)로 듣는다. 이때도 차례마다 저절로 켜진다
   const EAR = window.WebEar && WebEar.can ? WebEar : null; let er = !EAR ? '' : note() === 'ok' || note() === 'no' && SR ? 'ok' : 'new'; const viaEar = () => !sr && !!er;
+  if (EAR) P.earReady = () => EAR.ready;
   const route = v => { if (v !== undefined) { sr = v; note(v === 'ok' ? 'ok' : 'no'); } P.autoListen = !!(sr || er); P.micNew = (sr || er) === 'new'; P.canListen = !!(sr || er || dic); if (EAR) P.koListen = !!sr; if (EAR && window.SITE) { P.kidListen = !!er; const n = navigator.connection; if (er && (!sr || !(n && (n.saveData || n.type === 'cellular')))) EAR.warm().catch(() => {}); } }; route();
   // 처음 한 번 마이크를 묻는다. 누른 그 순간에 불러야 한다. 허용하면 화면이 새로 열릴 수 있어서, 물었다는 것을 먼저 적어 둔다
   P.askMic = () => EAR ? new Promise(done => { note('ask'); let end = 0; const fin = ok => { if (end) return; end = 1; if (ok) { er = 'ok'; if (sr) sr = 'ok'; route(); note('ok'); } else { er = ''; route(''); } done(P.canListen); }; P.skipMic = () => fin(false); EAR.ask().then(fin); }) : new Promise(done => { note('ask'); let end = 0; const fin = ok => { if (end) return; end = 1; route(ok ? 'ok' : ''); try { r.abort(); } catch (e) {} done(P.canListen); }; P.skipMic = () => fin(false);
@@ -157,7 +158,7 @@
     const fin = (f, v) => { if (over) return; over = 1; clearTimeout(dog); if (L === me) L = null; f(v); }, me = { no: e => { fin(no, e); try { r.abort(); } catch (x) {} }, stop: () => { try { r.stop(); } catch (x) {} setTimeout(end, 1500); } };
     const end = () => { if (alts && alts.length) return fin(ok, alts); if (part) return fin(ok, [part]);
       if (/not-allowed|service|capture/.test(err)) { route(''); if (dic || er) return fin(no, { code: 'switch' }); return fin(no, { code: 'not_granted' }); }
-      if (!open && err !== 'no-speech' && ++sick > (er ? 0 : 2)) { route(''); return fin(no, { code: 'switch' }); } fin(no, { code: { network: 'network', 'language-not-supported': 'no_lang', aborted: 'busy' }[err] || (open ? 'empty' : 'busy') }); };
+      if (!open && err !== 'no-speech' && ++sick > (er ? 1 : 2)) { route(''); return fin(no, { code: 'switch' }); } fin(no, { code: { network: 'network', 'language-not-supported': 'no_lang', aborted: 'busy' }[err] || (open ? 'empty' : 'busy') }); };
     const up = () => { if (open) return; open = 1; sick = 0; if (sr !== 'ok') route('ok'); clearTimeout(dog); dog = setTimeout(me.stop, o.long ? 60000 : 25000); o.open && o.open(); };
     let dog = setTimeout(() => { err = err || 'stuck'; try { r.abort(); } catch (x) {} setTimeout(end, 300); }, sr === 'ok' ? 6000 : 30000);
     r.onaudiostart = up; r.onspeechstart = () => o.hear && o.hear(); r.onresult = e => { up(); const x = e.results[e.results.length - 1], t = joined([...e.results].map(y => y[0].transcript.trim())); if (x.isFinal && e.results.length === 1) alts = [...x].map(y => y.transcript.trim()).filter(Boolean); if (t) { part = t; o.partial && o.partial(t); } };

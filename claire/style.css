@@ -314,3 +314,9 @@ nav{background:var(--bg);border-top:1px solid var(--line)}nav button{min-height:
 .incall .acts button svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
 @media(min-aspect-ratio:11/10){.hero .video::after{display:none}}
 .hero .two .txt{background:rgba(255,255,255,.16);border:0;border-radius:14px;color:#fff;min-height:48px}.hero .two{gap:10px}
+
+/* 왜 필요한지, 어떻게 느는지 */
+.why .pad{padding-top:max(28px,env(safe-area-inset-top,0px))}.why h1{font-size:28px}.why h2{font-size:19px;margin:14px 0 0}.why .tell li b{font-size:18px}.why .tell li small{font-size:15.5px;margin-top:2px}
+.road{position:relative;display:grid;gap:14px;padding:4px 0 2px}.road>div{display:grid;grid-template-columns:52px 1fr;gap:26px;align-items:baseline;position:relative}.road b{font-size:17px;color:var(--main)}.road span{font-size:16px;line-height:1.4}
+.road>div::before{content:'';position:absolute;left:60px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--main)}.road>div:not(:last-child)::after{content:'';position:absolute;left:65px;top:20px;bottom:-20px;width:1.5px;background:var(--line)}
+.foot1{position:sticky;bottom:0;padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg,#fff) 28%)}
