@@ -19,6 +19,8 @@ const { open, enterLol } = require('./lib.js');
     D.uaT = 0; u.x = tw.x + 60; u.y = tw.y; D.banner = null; duelHit(tw, 1, -1); o.near = cur();
     // 4) 탑 체력이 넉넉하면 안 뜸
     u.x = tw.x + 900; tw.hp = tw.hpMax * .9; D.banner = null; duelHit(tw, 1, -1); o.full = cur();
+    // 4-2) 44회차: 탑 체력 70%에서도 알림(손잡이 uah .75 — 돌아갈 시간을 더 준다). uah .6이면 예전처럼 안 뜸
+    D.uaT = 0; tw.hp = tw.hpMax * .7; D.banner = null; duelHit(tw, 1, -1); o.h70 = cur(); D.uaT = 0; { const kh = LOLT.uah; LOLT.uah = .6; D.banner = null; tw.hp = tw.hpMax * .7; duelHit(tw, 1, -1); o.h70old = cur(); LOLT.uah = kh; D.uaT = 0 }
     // 5) 끄면 안 뜸
     const k = LOLT.ua; LOLT.ua = 0; tw.hp = tw.hpMax * .5; duelHit(tw, 1, -1); o.off = cur(); LOLT.ua = k; tw.hp = tw.hpMax;
     // 6) 공격을 누른 채 걷기: 체력 20%·왼쪽 → 움직임, 체력 100% → 제자리, 체력 20%·오른쪽 → 제자리
@@ -29,7 +31,7 @@ const { open, enterLol } = require('./lib.js');
   // 7) 41회차: 탑 알림이 뜬 지 8초 안에는 '서리가 우리 진영에…'가 안 뜨고, 침입 알림이 뜨면 탑 알림을 8초 쉰다
   const inv = async ago => { await page.evaluate(ago => { const D = window.__G.DU, e = D.H[-1].u; e.x = 300; e.hp = e.hpMax; e.dead = 0; D.frInT = 0; D.uaT = 0; D.uaL = D.t - ago; D.banner = null; D.bnQ = [] }, ago); await page.waitForTimeout(250); return page.evaluate(() => { const D = window.__G.DU; return { bn: D.banner && D.banner.txt, hold: Math.round((D.uaT || 0) - D.t) } }) };
   r.inv2 = await inv(2); r.inv20 = await inv(20);
-  const ok = r.tr.join() === '0,1,2' && /우리 위쪽 방어탑이 공격받아요/.test(r.far || '') && r.n1 === 1 && !r.again && !r.near && !r.full && !r.off && r.lowL < -20 && r.fullL === 0 && r.lowR === 0 && !/진영에 들어왔어요/.test(r.inv2.bn || '') && /진영에 들어왔어요/.test(r.inv20.bn || '') && r.inv20.hold >= 6 && !errors.length;
+  const ok = r.tr.join() === '0,1,2' && /우리 위쪽 방어탑이 공격받아요/.test(r.far || '') && r.n1 === 1 && !r.again && !r.near && !r.full && /공격받아요/.test(r.h70 || '') && !r.h70old && !r.off && r.lowL < -20 && r.fullL === 0 && r.lowR === 0 && !/진영에 들어왔어요/.test(r.inv2.bn || '') && /진영에 들어왔어요/.test(r.inv20.bn || '') && r.inv20.hold >= 6 && !errors.length;
   console.log(JSON.stringify({ r, errors }), ok ? 'ALERT OK' : 'ALERT FAIL');
   await browser.close(); process.exit(ok ? 0 : 1);
 })();
