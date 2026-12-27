@@ -19,7 +19,8 @@ const { open, enterLol } = require('./lib.js');
     o.t1 = D.t; o.b1 = hit(); o.ib1 = D.ibB; step(60 * 7); u.x = it.x - 60; u.y = it.y; o.b7 = hit(); step(60 * 15); u.x = it.x - 60; u.y = it.y; o.t19 = D.t; o.ib19 = D.ibB; o.n = D.ibBn; o.b19 = hit();
     return o;
   });
-  const ok = r.before && r.set && r.drawn && r.gone && r.b1 && !r.b7 && r.b19 && !errors.length;
+  const ok = r.before && r.set && r.drawn && r.gone && r.b1 && !r.b7 && (r.b19 || r.n === 2) && // 41회차: 기다리는 동안 이미 두 번째가 떴으면(n 2) 그것도 맞다
+     !errors.length;
   console.log(JSON.stringify({ r, errors }), ok ? 'MMFLASH OK' : 'MMFLASH FAIL');
   await browser.close(); process.exit(ok ? 0 : 1);
 })();

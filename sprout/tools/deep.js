@@ -13,6 +13,10 @@ const DIR = process.argv[2] || '/tmp/sprout-deep';
   // 1) 성 앞 150: 안내가 떠야 한다
   for (let i = 0; i < 8; i++) { await hold(150, .9); await page.waitForTimeout(200) }
   out.deep = await st(); await page.screenshot({ path: DIR + '/1-deep.png' });
+  // 1-1) 41회차: 서리가 알약 자리(영웅 옆 92)에 서면 알약이 서리 머리를 비켜야 한다(D.dzMv)
+  const cover = sg => page.evaluate(sg => { const G = window.__G, D = G.DU, u = D.H[1].u, r = D.H[-1].u; if (D.pick) G.duelPick(0); u.x = dRX() - 150; u.y = MIDY() + 30; u.hp = u.hpMax * .9; r.x = u.x + sg * 92; r.y = u.y + 30; r.hp = r.hpMax; return D.dzMv || 0 }, sg);
+  let mv = 0; for (const sg of [-1, 1]) { const a0 = await cover(sg); for (let i = 0; i < 5; i++) { await cover(sg); await page.waitForTimeout(120) } const a1 = await cover(sg); if (a1 - a0 > mv) { mv = a1 - a0; await page.screenshot({ path: DIR + '/1b-cover.png' }) } }
+  out.pillMoves = mv;
   // 2) 성에서 600 떨어진 곳: 안내가 꺼져야 한다
   await hold(600, .9); await page.waitForTimeout(100); const n0 = (await st()).dzN; for (let i = 0; i < 6; i++) { await hold(600, .9); await page.waitForTimeout(200) }
   const s2 = await st(); out.farOff = s2.dzN === n0; await page.screenshot({ path: DIR + '/2-far.png' });
@@ -24,7 +28,7 @@ const DIR = process.argv[2] || '/tmp/sprout-deep';
   const fpos = () => page.evaluate(() => { const G = window.__G, D = G.DU, u = D.H[1].u, f = D.fruits[0]; if (D.pick) G.duelPick(0); f.t = 0; u.x = f.x + 200; u.y = f.y - 40; u.hp = u.hpMax * .2; for (const o of D.units) if (o.side < 0 && !o.tw && Math.abs(o.x - u.x) < 420) o.x = G.geo().DW - 60; return D.fpN || 0 });
   for (let i = 0; i < 6; i++) { await fpos(); await page.waitForTimeout(200) }
   out.fruitArrow = await fpos(); await page.screenshot({ path: DIR + '/4-fruit.png' });
-  out.ok = out.deep.dzN > 10 && out.deep.plus > 0 && out.farOff && out.openOff && out.fruitArrow > 5 && !errors.length;
+  out.ok = out.deep.dzN > 10 && out.pillMoves > 3 && out.deep.plus > 0 && out.farOff && out.openOff && out.fruitArrow > 5 && !errors.length;
   console.log(JSON.stringify({ out, errors })); console.log(out.ok ? 'DEEP OK' : 'DEEP FAIL');
   await browser.close();
 })();

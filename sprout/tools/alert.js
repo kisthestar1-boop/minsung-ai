@@ -26,7 +26,10 @@ const { open, enterLol } = require('./lib.js');
     o.lowL = walk(.2, -1); o.fullL = walk(1, -1); o.lowR = walk(.2, 1);
     return o;
   });
-  const ok = r.tr.join() === '0,1,2' && /우리 위쪽 방어탑이 공격받아요/.test(r.far || '') && r.n1 === 1 && !r.again && !r.near && !r.full && !r.off && r.lowL < -20 && r.fullL === 0 && r.lowR === 0 && !errors.length;
+  // 7) 41회차: 탑 알림이 뜬 지 8초 안에는 '서리가 우리 진영에…'가 안 뜨고, 침입 알림이 뜨면 탑 알림을 8초 쉰다
+  const inv = async ago => { await page.evaluate(ago => { const D = window.__G.DU, e = D.H[-1].u; e.x = 300; e.hp = e.hpMax; e.dead = 0; D.frInT = 0; D.uaT = 0; D.uaL = D.t - ago; D.banner = null; D.bnQ = [] }, ago); await page.waitForTimeout(250); return page.evaluate(() => { const D = window.__G.DU; return { bn: D.banner && D.banner.txt, hold: Math.round((D.uaT || 0) - D.t) } }) };
+  r.inv2 = await inv(2); r.inv20 = await inv(20);
+  const ok = r.tr.join() === '0,1,2' && /우리 위쪽 방어탑이 공격받아요/.test(r.far || '') && r.n1 === 1 && !r.again && !r.near && !r.full && !r.off && r.lowL < -20 && r.fullL === 0 && r.lowR === 0 && !/진영에 들어왔어요/.test(r.inv2.bn || '') && /진영에 들어왔어요/.test(r.inv20.bn || '') && r.inv20.hold >= 6 && !errors.length;
   console.log(JSON.stringify({ r, errors }), ok ? 'ALERT OK' : 'ALERT FAIL');
   await browser.close(); process.exit(ok ? 0 : 1);
 })();

@@ -48,7 +48,7 @@ const SEC = +(process.argv[2] || 130), DIR = process.argv[3] || '/tmp/sprout-sho
     if (s.en >= 60 && Math.random() < .08) { const b = bc('shop'); if (b) { await tapC(b[0], b[1]); await page.waitForTimeout(250); continue } }
     // 스킬 포인트가 있으면 스킬 버튼을 눌러 배운다(처음 배우는 것은 버튼, 올리는 것은 초록 +)
     if (s.pts > 0 && Math.random() < .3) {
-      const k = (s.lv >= 4 && !s.psk.pdash) ? 'pdash' : ['pmark', 'pimmo', 'pdash'][Math.floor(Math.random() * 3)], // 23회차: 4레벨이면 질주부터 배운다
+      const k = (s.lv >= 4 && !s.psk.pdash) ? 'pdash' : (s.lv < 4 ? ['pmark', 'pimmo'] : ['pmark', 'pimmo', 'pdash'])[Math.floor(Math.random() * (s.lv < 4 ? 2 : 3))], // 41회차: 잠긴 질주는 안 누른다 // 23회차: 4레벨이면 질주부터 배운다
       c = bc('learn_' + k) || (!s.psk[k] && bc(k));
       if (c) await tapC(c[0], c[1]);
       await page.waitForTimeout(150); continue;
