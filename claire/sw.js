@@ -1,0 +1,9 @@
+// 한 번 연 뒤에는 인터넷이 느리거나 끊겨도 바로 열린다. 새 판이 나오면 다음에 열 때 바뀐다
+const V='claire-5378f2a6',S='claire-voice-1',Q='?5378f2a6';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(["./", "icon192.png", "app.webmanifest", "font.woff2", "app.js?5378f2a6", "bank.js?5378f2a6", "chat.js?5378f2a6", "ear.js?5378f2a6", "face.js?5378f2a6", "face_emma.js?5378f2a6", "kids.js?5378f2a6", "lessons.js?5378f2a6", "match.js?5378f2a6", "moves.js?5378f2a6", "pair.js?5378f2a6", "platform.js?5378f2a6", "prompt.js?5378f2a6", "read.js?5378f2a6", "scenes.js?5378f2a6", "style.css?5378f2a6", "tutors.js?5378f2a6", "twist.js?5378f2a6", "twist2.js?5378f2a6", "vary.js?5378f2a6", "voices.js?5378f2a6", "webear.js?5378f2a6", "webear_w.js", "ear/ort.wasm.min.js", "ear/ort-wasm-simd-threaded.mjs", "ear/ort-wasm-simd-threaded.wasm"])))});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>/^claire-[0-9a-f]{8}$/.test(x)&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url),b=new URL(registration.scope);if(q.method!=='GET'||u.origin!==b.origin||!u.pathname.startsWith(b.pathname)||q.headers.has('range'))return;const p=u.pathname.slice(b.pathname.length);
+if(p.startsWith('v/'))return e.respondWith(caches.open(S).then(c=>c.match(q).then(r=>r||fetch(q).then(r=>{if(r.ok)c.put(q,r.clone());return r}))));
+if(/^ear\/.*(bin|onnx|txt)$/.test(p))return; // 받아쓰기 자료는 일꾼이 스스로 담아 둔다
+if(q.mode==='navigate')return e.respondWith(Promise.race([fetch(q),new Promise((a,b)=>setTimeout(b,4000))]).then(r=>{if(r.ok){const k=r.clone();caches.open(V).then(c=>c.put('./',k))}return r}).catch(()=>caches.open(V).then(c=>c.match('./')).then(r=>r||fetch(q))));
+e.respondWith(caches.match(q).then(r=>r||fetch(q)))});
