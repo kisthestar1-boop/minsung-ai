@@ -113,7 +113,7 @@
   // ── 웹(아티팩트)
   const C = window.claude && window.claude.use ? n => window.claude.use(n).catch(() => null) : async () => null;
   let tts = null, dic = null, sample = null;
-  if (window.SITE) { window.CONSENT = [['목소리는 저장하지 않아요', '브라우저의 음성 인식(크롬은 구글)이나 이 기기 안에서 글자로 바꿔요.'], ['정해진 교재로 연습해요', 'AI 자유 대화는 쓰지 않아요.'], ['기록은 이 기기에만 남아요', '설정에서 모두 지울 수 있어요.']]; window.PRIVACY = ['카메라 화면은 이 화면에만 보이고, 저장하거나 보내지 않아요.', '말소리는 브라우저의 음성 인식(크롬은 구글)이나 이 기기 안의 받아쓰기가 글자로 바꿔요. 이 앱은 목소리를 녹음하거나 저장하지 않아요.', '배운 문장과 수업 기록은 이 기기에만 남아요. 아래에서 언제든 모두 지울 수 있어요.'];
+  if (window.SITE) { window.CONSENT = [['수업에서 말한 목소리는 저장하지 않아요', '브라우저의 음성 인식(크롬은 구글)이나 이 기기 안에서 글자로 바꿔요.'], ['정해진 교재로 연습해요', 'AI 자유 대화는 쓰지 않아요.'], ['기록은 이 기기에만 남아요', '설정에서 모두 지울 수 있어요.']]; window.PRIVACY = ['카메라 화면은 이 화면에만 보이고, 저장하거나 보내지 않아요.', '말소리는 브라우저의 음성 인식(크롬은 구글)이나 이 기기 안의 받아쓰기가 글자로 바꿔요. 수업에서 말한 목소리는 저장하지 않아요.', '‘목소리 남기기’를 직접 누를 때만 그 목소리를 이 기기 안에 두고, 어디로도 보내지 않아요.', '배운 문장과 수업 기록은 이 기기에만 남아요. 아래에서 언제든 모두 지울 수 있어요.'];
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); P.addHome = async () => { P.addHome = null; e.prompt(); try { return (await e.userChoice).outcome === 'accepted'; } catch (x) { return false; } }; P.changed && P.changed(); }); addEventListener('appinstalled', () => { P.addHome = null; P.changed && P.changed(); }); }
   P.link = window.SITE ? location.href.split(/[?#]/)[0] : 'https://claude.ai/artifact/7GAJx6GHCSSuYmdnGkCWtL';
   // 소리 단추를 바깥 화면이 맡는 곳(휴대폰 앱 등): 사람이 켜기 전에는 소리가 없는 것으로 보고 멈추지 않는다
