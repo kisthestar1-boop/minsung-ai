@@ -105,7 +105,7 @@
     P.notiOK = () => { try { return JSON.parse(N.info()).noti !== false; } catch (e) { return true; } };
     if (JSON.parse(N.info()).dev) P.server = v => { if (v === undefined) return JSON.parse(N.info()).server || ''; N.setServer(v); P.canAI = !!v; };
     window.CONSENT = [['목소리는 저장하지 않아요', '휴대폰의 음성 인식(보통 구글)이 글자로 바꿔요.'], ['AI에는 글자만 보내요', '자유 대화와 문장 확인, 물어보기 때, 우리 서버를 거쳐 AI 회사 Anthropic(미국)에 전해져요. 보통 30일 안에 지워져요.'], ['기록은 이 휴대폰에만 남아요', '설정에서 모두 지울 수 있어요.']];
-    window.PRIVACY = ['카메라 화면은 이 휴대폰 화면에만 보이고, 저장하거나 보내지 않아요.', '말소리는 휴대폰에 설정된 음성 인식 서비스(대부분 구글)가 글자로 바꿔요. 이 앱은 목소리를 녹음하거나 저장하지 않아요.', '자유 대화, 문장 확인, 물어보기를 할 때만, 글자로 바뀐 말이나 적어 넣은 글이 우리 서버를 거쳐 AI 회사 Anthropic(미국)에 전해져요.', '배운 문장과 통화 기록은 이 휴대폰에만 저장돼요. 아래에서 언제든 모두 지울 수 있어요.'];
+    window.PRIVACY = ['카메라 화면은 이 휴대폰 화면에만 보이고, 저장하거나 보내지 않아요.', '말소리는 휴대폰에 설정된 음성 인식 서비스(대부분 구글)가 글자로 바꿔요. 이 앱은 목소리를 녹음하거나 저장하지 않아요.', '자유 대화, 문장 확인, 물어보기를 할 때만, 글자로 바뀐 말이나 적어 넣은 글이 우리 서버를 거쳐 AI 회사 Anthropic(미국)에 전해져요.', '배운 문장과 수업 기록은 이 휴대폰에만 저장돼요. 아래에서 언제든 모두 지울 수 있어요.'];
     if (P.info && P.info.voice || JSON.parse(N.info()).voice) { const t = '클레어의 목소리는 구글 음성 합성(미국)으로 만들어요. 클레어가 할 말만 글자로 보내고, 내 목소리는 보내지 않아요.'; CONSENT[1][1] += ' 클레어가 할 말은 구글로 보내 소리로 바꿔요.'; PRIVACY.splice(3, 0, t); if (window.POLICY) POLICY.voice(t); }
     window.PF = P; return;
   }
@@ -113,7 +113,7 @@
   // ── 웹(아티팩트)
   const C = window.claude && window.claude.use ? n => window.claude.use(n).catch(() => null) : async () => null;
   let tts = null, dic = null, sample = null;
-  if (window.SITE) { window.CONSENT = [['목소리는 저장하지 않아요', '브라우저의 음성 인식(크롬은 구글)이나 이 기기 안에서 글자로 바꿔요.'], ['정해진 교재로 연습해요', 'AI 자유 대화는 쓰지 않아요.'], ['기록은 이 기기에만 남아요', '설정에서 모두 지울 수 있어요.']]; window.PRIVACY = ['카메라 화면은 이 화면에만 보이고, 저장하거나 보내지 않아요.', '말소리는 브라우저의 음성 인식(크롬은 구글)이나 이 기기 안의 받아쓰기가 글자로 바꿔요. 이 앱은 목소리를 녹음하거나 저장하지 않아요.', '배운 문장과 통화 기록은 이 기기에만 남아요. 아래에서 언제든 모두 지울 수 있어요.'];
+  if (window.SITE) { window.CONSENT = [['목소리는 저장하지 않아요', '브라우저의 음성 인식(크롬은 구글)이나 이 기기 안에서 글자로 바꿔요.'], ['정해진 교재로 연습해요', 'AI 자유 대화는 쓰지 않아요.'], ['기록은 이 기기에만 남아요', '설정에서 모두 지울 수 있어요.']]; window.PRIVACY = ['카메라 화면은 이 화면에만 보이고, 저장하거나 보내지 않아요.', '말소리는 브라우저의 음성 인식(크롬은 구글)이나 이 기기 안의 받아쓰기가 글자로 바꿔요. 이 앱은 목소리를 녹음하거나 저장하지 않아요.', '배운 문장과 수업 기록은 이 기기에만 남아요. 아래에서 언제든 모두 지울 수 있어요.'];
     addEventListener('beforeinstallprompt', e => { e.preventDefault(); P.addHome = async () => { P.addHome = null; e.prompt(); try { return (await e.userChoice).outcome === 'accepted'; } catch (x) { return false; } }; P.changed && P.changed(); }); addEventListener('appinstalled', () => { P.addHome = null; P.changed && P.changed(); }); }
   P.link = window.SITE ? location.href.split(/[?#]/)[0] : 'https://claude.ai/artifact/7GAJx6GHCSSuYmdnGkCWtL';
   // 소리 단추를 바깥 화면이 맡는 곳(휴대폰 앱 등): 사람이 켜기 전에는 소리가 없는 것으로 보고 멈추지 않는다

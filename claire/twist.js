@@ -87,5 +87,5 @@ window.TWIST = {
   '5-16': { g: ['살아 보고 싶은 곳 말하기', '힘들 것 같은 점 말하기', '미리 준비할 일 말하기'], p: [["If I could live anywhere for a year, I'd pick ___.", '어디서든 1년 살 수 있다면 저는 ___에서 살아 보고 싶어요.'], ["The first few months would be hard, but it'd be worth it.", '처음 몇 달은 힘들겠지만 그만한 가치가 있을 거예요.']] },
   '5-17': { g: ['연봉 사정 이해한다고 하기', '다른 조건 부탁하기', '조건 정리해서 확인하기'], p: [["If the salary is fixed, would you be open to ___?", '연봉이 정해져 있다면 ___ 같은 건 가능할까요?'], ["That would make it a lot easier for me to say yes.", '그렇게 해 주시면 결정하기가 훨씬 쉬울 것 같아요.']] }
 };
-window.LESSONS.forEach(l => { const t = window.TWIST[l.id]; if (t) { if (t.r) l.role = t.r; l.goals = t.g; l.help = t.p; } });
+window.LESSONS.forEach(l => { const t = window.TWIST[l.id]; if (t) { if (t.r) l.role = t.r; l.g0 = l.goals; l.goals = t.g; l.help = t.p; } });
 })(typeof window !== 'undefined' ? window : globalThis);
