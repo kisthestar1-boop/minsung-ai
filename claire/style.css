@@ -356,3 +356,7 @@ nav{background:var(--bg);border-top:1px solid var(--line)}nav button{min-height:
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.vplay{display:grid;justify-items:center;gap:2px;padding:14px 8px;border-radius:12px;background:light-dark(#fff,#2b2d2f);border:1.5px solid var(--line);color:var(--main)}.vplay b{font-size:18px;color:var(--ink)}.vplay small{font-size:14px;color:var(--sub)}.vplay.on{border-color:var(--main);box-shadow:0 0 0 3px var(--mint)}
 
 .note .micon{display:flex;align-items:center;min-height:44px;margin:8px 0 0;padding:0 14px;border-radius:22px;border:1px solid currentColor;background:none;color:inherit;font:inherit;font-weight:600}.howmic{margin:0;padding-left:22px;line-height:1.7}
+
+.hero .getapp{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:10px;border-radius:26px;border:1.5px solid rgba(255,255,255,.75);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:17px;font-weight:600}
+.need.getapp span{color:var(--ink,inherit);font-weight:600}.need.getapp small{font-size:13px}
+.apphd{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding-top:28px}.apphd img{border-radius:20px}.howapp{margin:0;padding-left:24px;line-height:1.6;font-size:17px}.howapp li{margin:8px 0}.qr{display:block;margin:4px auto;border-radius:12px;background:#fff}
