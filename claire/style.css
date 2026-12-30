@@ -359,4 +359,4 @@ nav{background:var(--bg);border-top:1px solid var(--line)}nav button{min-height:
 
 .hero .getapp{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:10px;border-radius:26px;border:1.5px solid rgba(255,255,255,.75);background:rgba(0,0,0,.25);color:#fff;font:inherit;font-size:17px;font-weight:600}
 .need.getapp span{color:var(--ink,inherit);font-weight:600}.need.getapp small{font-size:13px}
-.apphd{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding-top:28px}.apphd img{border-radius:20px}.howapp{margin:0;padding-left:24px;line-height:1.6;font-size:17px}.howapp li{margin:8px 0}.qr{display:block;margin:4px auto;border-radius:12px;background:#fff}
+.apphd{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding-top:28px}.apphd img{border-radius:20px}.howapp{margin:0;padding-left:24px;line-height:1.6;font-size:17px}.howapp li{margin:8px 0}
