@@ -19,7 +19,7 @@
 2-7|I like fall / the best / because / the weather is nice.|가을을 좋아해요 / 제일 / 왜냐하면 / 날씨가 좋거든요|좋아하는 것과 까닭을 한 번에 말해요. 까닭까지 말하면 상대가 물어볼 거리가 생겨요.|0:than은 ‘보다’예요;1:snowy는 눈 오는;3:often은 ‘자주’예요;4:추운 날 헤어지며 하는 인사예요
 2-8|Please tell her / to call me back.|그분께 말해 주세요 / 저에게 전화해 달라고|말을 전해 달라고 부탁할 때 써요. 뒤에 전할 말을 이어 붙이면 돼요.|0:전화에서는 I am이 아니라 this is예요;1:be back은 돌아오다예요;2:leave a message는 말을 남기다예요;4:know my number는 번호를 알고 있다예요
 3-1|When it gets busy, / I get really stressed.|바빠지면 / 스트레스를 많이 받아요|어떤 때에 내가 어떻게 되는지 말해요. 앞에는 상황, 뒤에는 내 기분이나 상태를 넣어요.|0:in charge of는 맡고 있다예요;1:지금도 하는 일은 have been doing이에요;2:enjoy 뒤에는 -ing가 와요;4:Taking a walk가 통째로 주어예요
-3-2|I bought this yesterday, / but it doesn't work.|어제 이걸 샀어요 / 그런데 작동을 안 해요|문제를 설명할 때 써요. 한 일을 먼저 말하고, 그런데 어떻게 되었는지 붙이면 돼요.|1:won't는 ‘도무지 안 된다’는 느낌이에요;2:I'd rather는 둘 중 이쪽이 낫다는 말이에요;3:brought는 bring의 지난 말이에요;4:show up은 나타나다예요
+3-2|I bought this yesterday, / but it doesn't work.|어제 이걸 샀어요 / 그런데 작동이 안 돼요|문제를 설명할 때 써요. 한 일을 먼저 말하고, 그런데 어떻게 되었는지 붙이면 돼요.|1:won't는 ‘도무지 안 된다’는 느낌이에요;2:I'd rather는 둘 중 이쪽이 낫다는 말이에요;3:brought는 bring의 지난 말이에요;4:show up은 나타나다예요
 3-3|I think / three days / will be enough.|제 생각에는 / 사흘이면 / 충분할 거예요|내 생각을 부드럽게 말할 때 써요. 앞에 제 생각에는, 하고 붙이면 우기는 느낌이 없어요.|0:near는 ‘가까이’예요;2:faster, more comfortable처럼 견주어요;3:walk along은 ‘~를 따라 걷다’예요;4:look into는 알아보다예요
 3-4|I see your point, / but I'd prefer / something healthier.|무슨 말인지 알아요 / 그래도 더 좋겠어요 / 건강한 것이|다른 생각을 기분 상하지 않게 말해요. 먼저 상대 말을 받아 준 다음에 내 생각을 말해요.|0:That sounds good으로 먼저 받아 줘요;2:a lot of는 많은;3:both는 둘 다예요;4:for 뒤에 -ing를 써요
 3-5|It's so bad / that / there's water / all over the floor.|너무 심해서 / 그래서 / 물이 있어요 / 바닥 전체에|얼마나 심한지 알려 줄 때 써요. 너무 어떠해서 이렇게 되었다고 결과까지 말해요.|0:leak은 물이 새다예요;2:a while ago는 아까예요;3:I'd like someone to는 누가 ~해 주면 좋겠다예요;4:after six는 여섯 시 넘어서예요

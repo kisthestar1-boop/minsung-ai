@@ -149,5 +149,7 @@ What part of this story do you remember the most?|이 이야기에서 어디가 
     next: (st, lv) => { st = st || {}; const o = lv > 2 ? ['b', 'a'] : ['a', 'b'], s = st.s && (st.e || 0) < D[st.s].length ? st.s : o.find(k => !(st.fin || []).includes(k)); return s ? D[s][s === st.s ? st.e || 0 : 0] : null; },
     // 들은 말이 물음에 맞나: 꼭 들려야 하는 낱말이 하나라도 있으면 됨
     hit: (b, x) => b.need ? b.need.some(k => has(x, k)) : low(x).trim().split(' ').filter(Boolean).length > 0,
+    // 무엇·누구·왜를 물었는데 네, 아니요, 그런 것 같아요로만 답했나
+    thin: (b, x) => /^(what|where|who|why|how|which)\b/i.test(b.q.replace(/, (I wonder|do you think)\?$/, '?').split(/(?<=[.!?,]) /).pop()) && /^( oh| um| well)*( yes| yeah| yep| no| nope| ok| okay| sure| maybe| right)*( i (don't )?(think|guess|hope) so| i do| i don't| i am| it is| of course| i don't know| i'm not sure| not sure)? $/.test(low(x)),
     reply: (b, x) => b.r.find(r => r.k && r.k.some(k => has(x, k))) || b.r.find(r => !r.k) };
 })(typeof window !== 'undefined' ? window : globalThis);
