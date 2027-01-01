@@ -5,6 +5,6 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.al
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url),b=new URL(registration.scope);if(q.method!=='GET'||u.origin!==b.origin||!u.pathname.startsWith(b.pathname)||q.headers.has('range'))return;const p=u.pathname.slice(b.pathname.length);
 if(p.startsWith('v/')||p.startsWith('class/v/')||p.startsWith('night/v/'))return e.respondWith(caches.open(S).then(c=>c.match(q).then(r=>r||fetch(q).then(r=>{if(r.ok)c.put(q,r.clone());return r}))));
 if(/^ear\/.*(bin|onnx|txt)$/.test(p))return; // 받아쓰기 자료는 일꾼이 스스로 담아 둔다
-if(p.startsWith('class/')||p.startsWith('night/'))return; // 새 판은 늘 새로 받는다
+if(p.startsWith('class/')||p.startsWith('night/')||p.startsWith('talk/'))return; // 새 판은 늘 새로 받는다
 if(q.mode==='navigate')return e.respondWith(Promise.race([fetch(q),new Promise((a,b)=>setTimeout(b,4000))]).then(r=>{if(r.ok){const k=r.clone();caches.open(V).then(c=>c.put('./',k))}return r}).catch(()=>caches.open(V).then(c=>c.match('./')).then(r=>r||fetch(q))));
 e.respondWith(caches.match(q).then(r=>r||fetch(q)))});
