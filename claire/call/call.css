@@ -38,3 +38,5 @@ button,input{font:inherit;color:inherit;border:0;background:none}button{cursor:p
 .bot:has(.chips) .card{display:none}.pip:not(:has(video)){width:66px;height:66px;border-radius:50%;gap:1px;font-size:12px}.pip:not(:has(video)) .ic{width:22px;height:22px}
 .mine li small{display:block;color:var(--dim);font-size:15px}.mine li b{display:block;font-size:19px}
 .call{overflow:clip}.fine.long{font-size:12px;line-height:1.35;bottom:calc(env(safe-area-inset-bottom) + 8px)}.call:has(.fine.long) .low{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+@media(min-width:900px) and (min-height:1250px){.call,.end,.ask>div,.note{zoom:1.6}.call{height:calc(100dvh/1.6)}}
+@media(min-width:1300px) and (min-height:1700px){.call,.end,.ask>div,.note{zoom:2.3}.call{height:calc(100dvh/2.3)}}
