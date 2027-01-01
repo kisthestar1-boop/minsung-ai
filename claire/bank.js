@@ -7,14 +7,14 @@
   const split = s => String(s).replace(/\s+/g, ' ').trim().split(/(?<=[.!?…]['"”’]?)(?<!\b(?:Mr|Ms|Mrs|Dr|a\.m|p\.m)\.)\s+(?=\S)/).map(x => x.trim()).filter(Boolean);
   // 문장마다 담아 둔 번호를 찾는다. 이름을 부르는 말은 이름만 빼고 찾는다
   const find = (s, id) => {
-    const c = x => { if (N[id] !== 'Claire') x = x.replace(new RegExp('\\b' + N[id] + '\\b', 'g'), 'Claire'); for (const y of [x, x.replace(/’/g, "'"), x + '.', x.replace(/[.,]$/, ''), x[0].toUpperCase() + x.slice(1), x[0].toLowerCase() + x.slice(1)]) { const i = at.get(y); if (i !== undefined && lens(id)[i]) return i; } return -1; };
+    const c = x => { if (!window.VPLAIN && N[id] !== 'Claire') x = x.replace(new RegExp('\\b' + N[id] + '\\b', 'g'), 'Claire'); for (const y of [x, x.replace(/’/g, "'"), x + '.', x.replace(/[.,]$/, ''), x[0].toUpperCase() + x.slice(1), x[0].toLowerCase() + x.slice(1)]) { const i = at.get(y); if (i !== undefined && lens(id)[i]) return i; } return -1; };
     let i = c(s); if (i < 0 && P.me) { const n = P.me.replace(/[^\w' -]/g, ''); if (n && s.includes(n)) { const t = s.replace(new RegExp('(?:,? )?\\b' + n + '\\b(?=[,.!?])', 'g'), '').replace(new RegExp('^' + n + '[,.!] ?'), ''); if (t !== s && /[A-Za-z]/.test(t)) i = c(t[0].toUpperCase() + t.slice(1)); } }
     return i;
   };
   const koId = () => LEN[P.sexNow === 'm' ? 'kom' : 'kof'] ? P.sexNow === 'm' ? 'kom' : 'kof' : '', kfind = (t, id) => { const m = kat[id] = kat[id] || new Map(KT[id].map((t, i) => [t, i])), i = m.get(t); return i !== undefined && lens(id)[i] ? i : -1; };
   const plan = (text, id) => { if (kid9(id)) { const i = kfind(String(text).replace(/\s+/g, ' ').trim(), id); return i < 0 ? null : [i]; } if (!LEN[id]) return null; const a = split(text).map(s => find(s, id)); return a.length && a.every(i => i >= 0) ? a : null; };
   const box = new Map(), wait = ms => new Promise(r => setTimeout(r, ms));
-  const chunk = (id, n) => { const k = id + n; let c = box.get(k); if (c) { box.delete(k); box.set(k, c); return c; } c = fetch(`v/${id}_${n}_${(tag[id] = tag[id] || window.VTAG[id].split(' '))[n]}.bin`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); box.set(k, c); c.catch(() => box.delete(k)); if (box.size > 24) box.delete(box.keys().next().value); return c; };
+  const chunk = (id, n) => { const k = id + n; let c = box.get(k); if (c) { box.delete(k); box.set(k, c); return c; } c = fetch(`${window.VROOT || 'v/'}${id}_${n}_${(tag[id] = tag[id] || window.VTAG[id].split(' '))[n]}.bin`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); box.set(k, c); c.catch(() => box.delete(k)); if (box.size > 24) box.delete(box.keys().next().value); return c; };
   // 담긴 자료(Opus 조각)를 휴대폰이 풀 수 있는 소리 파일 모양(Ogg)으로 싼다
   const CRC = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let r = i << 24; for (let j = 0; j < 8; j++) r = r & 0x80000000 ? (r << 1) ^ 0x04c11db7 : r << 1; t[i] = r >>> 0; } return t; })();
   const ogg = u => {

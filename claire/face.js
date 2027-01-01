@@ -83,7 +83,7 @@ void main(){
       this.c.addEventListener('webglcontextrestored', () => { this.lost = false; try { this.setup(); } catch (e) { console.warn('face', e.message); } });
       const ok = this.setup();
       if (!ok) return false;
-      const loop = t => { this.raf = requestAnimationFrame(loop); if (document.hidden || this.lost || !this.c.clientWidth) return; if (t - (this.lt || 0) < 30) return; this.lt = t; this.draw(t); };
+      const loop = t => { this.raf = requestAnimationFrame(loop); if (document.hidden || this.lost || !this.c.clientWidth) return; if (t - (this.lt || 0) < (this.idle && !this.speaking ? 62 : 30)) return; this.lt = t; this.draw(t); };
       if (!this.manual) requestAnimationFrame(loop);
       return true;
     }

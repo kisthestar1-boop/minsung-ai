@@ -151,18 +151,20 @@
     try { await tts.speak(text, { voice: o.voice || 'airy', rate: Math.min(1.5, Math.max(.7, o.rate || 1)), language: o.lang === 'ko' ? 'ko' : 'en' }); } finally { off && off(); }
   };
   P.hush = () => { try { tts ? tts.stop() : SY && SY.cancel(); } catch (e) {} };
-  let L = null, sick = 0;
+  let L = null, sick = 0, dumb = 0, heard = 0;
   // 안드로이드 크롬은 같은 말을 조금씩 늘려 여러 칸으로 주기도 한다(I / I like / I like tea). 앞 칸을 품은 칸이 오면 앞 칸을 버린다
   const joined = a => { const o = [], k = x => x.toLowerCase().replace(/[^a-z0-9가-힣 ]/g, '').trim(); for (const x of a) { if (!x) continue; const l = o[o.length - 1]; if (l && (k(x) + ' ').startsWith(k(l) + ' ')) o[o.length - 1] = x; else o.push(x); } return o.join(' '); };
   const viaSR = o => new Promise((ok, no) => {
-    const r = new SR(); let alts = null, part = '', err = '', open = 0, over = 0; r.lang = o.lang === 'ko' ? 'ko-KR' : 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
-    const fin = (f, v) => { if (over) return; over = 1; clearTimeout(dog); if (L === me) L = null; f(v); }, me = { no: e => { fin(no, e); try { r.abort(); } catch (x) {} }, stop: () => { try { r.stop(); } catch (x) {} setTimeout(end, 1500); } };
+    const r = new SR(); let alts = null, part = '', err = '', open = 0, over = 0, still = 0; r.lang = o.lang === 'ko' ? 'ko-KR' : 'en-US'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+    const fin = (f, v) => { if (over) return; over = 1; clearTimeout(dog); clearTimeout(still); if (L === me) L = null; f(v); }, me = { no: e => { fin(no, e); try { r.abort(); } catch (x) {} }, stop: () => { try { r.stop(); } catch (x) {} setTimeout(end, 1500); } };
     const end = () => { if (alts && alts.length) return fin(ok, alts); if (part) return fin(ok, [part]);
       if (/not-allowed|service|capture/.test(err)) { route(''); if (dic || er) return fin(no, { code: 'switch' }); return fin(no, { code: 'not_granted' }); }
+      // 켜지기는 하는데 말해도 글자가 안 오는 휴대폰: 두 번(들린 적이 있으면 네 번) 이어지면 이 기기 안의 받아쓰기로 바꾼다. 기억해 두지는 않는다
+      if (open && er && o.lang !== 'ko' && /^(no-speech)?$/.test(err) && ++dumb >= (heard ? 4 : 2) && (EAR.ready || !(navigator.connection && (navigator.connection.saveData || navigator.connection.type === 'cellular')))) { sr = ''; dumb = 0; route(); return fin(no, { code: 'switch' }); }
       if (!open && err !== 'no-speech' && ++sick > (er ? 1 : 2)) { route(''); return fin(no, { code: 'switch' }); } fin(no, { code: { network: 'network', 'language-not-supported': 'no_lang', aborted: 'busy' }[err] || (open ? 'empty' : 'busy') }); };
-    const up = () => { if (open) return; open = 1; sick = 0; if (sr !== 'ok') route('ok'); clearTimeout(dog); dog = setTimeout(me.stop, o.long ? 60000 : 25000); o.open && o.open(); };
+    const up = () => { if (open) return; open = 1; sick = 0; if (sr !== 'ok') route('ok'); clearTimeout(dog); dog = setTimeout(me.stop, o.long ? 60000 : 25000); still = setTimeout(me.stop, o.long ? 15000 : 10000); o.open && o.open(); };
     let dog = setTimeout(() => { err = err || 'stuck'; try { r.abort(); } catch (x) {} setTimeout(end, 300); }, sr === 'ok' ? 6000 : 30000);
-    r.onaudiostart = up; r.onspeechstart = () => o.hear && o.hear(); r.onresult = e => { up(); const x = e.results[e.results.length - 1], t = joined([...e.results].map(y => y[0].transcript.trim())); if (x.isFinal && e.results.length === 1) alts = [...x].map(y => y.transcript.trim()).filter(Boolean); if (t) { part = t; o.partial && o.partial(t); } };
+    r.onaudiostart = up; r.onspeechstart = () => { clearTimeout(still); o.hear && o.hear(); }; r.onresult = e => { up(); const x = e.results[e.results.length - 1], t = joined([...e.results].map(y => y[0].transcript.trim())); if (x.isFinal && e.results.length === 1) alts = [...x].map(y => y.transcript.trim()).filter(Boolean); if (t) { dumb = 0; heard = 1; clearTimeout(still); part = t; o.partial && o.partial(t); } };
     r.onerror = e => { err = e.error; }; r.onend = () => end(); L = me; try { r.start(); } catch (e) { fin(no, { code: 'busy' }); }
   });
   P.listen = (o = {}) => { // 누르는 순간 바로 불러야 한다
